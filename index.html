@@ -298,7 +298,7 @@ $("save").addEventListener("click",async()=>{
     if(!j||!j.ok)throw new Error((j&&j.hata)||"Kayıt kabul edilmedi");
     S.items=S.items.filter(i=>!ids.has(i.id));persist();renderList();
     if(Array.isArray(j.icerde)){inside={list:j.icerde,at:Date.now()};ls.set(IKEY,inside);renderInside();}
-    showMsg(`${R.length} fiş E-Tabloya eklendi.${/^https:\/\//.test(j.tablo||"")?` <a href="${esc(j.tablo)}" target="_blank" rel="noopener">E-Tabloyu aç</a>`:""}`,"ok");
+    showMsg(`${typeof j.n==="number"?j.n:R.length} fiş E-Tabloya eklendi.${j.atlanan?` ${j.atlanan} fiş daha önce kayıtlı olduğu için atlandı.`:""}${/^https:\/\//.test(j.tablo||"")?` <a href="${esc(j.tablo)}" target="_blank" rel="noopener">E-Tabloyu aç</a>`:""}`,"ok");
   }catch(e){showMsg("Kaydedilemedi: "+esc(e.message||"bağlantı yok")+". Liste telefonda duruyor, internet gelince tekrar Kaydet'e bas.","bad");}
   saving=false;renderList();
 });
