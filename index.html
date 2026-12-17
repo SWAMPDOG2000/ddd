@@ -182,7 +182,7 @@ function renderOps(){
   $("pOp").textContent=opName(S.op);
 }
 $("ops").addEventListener("click",e=>{const b=e.target.closest("button[data-op]");if(!b)return;S.op=b.dataset.op;persist();renderOps();});
-const insideSet=()=>new Set(inside.list.map(v=>v.bolum+"-"+v.no));
+const insideSet=()=>new Set(inside.list.map(v=>String(v.bolum||"").toLowerCase()+"-"+v.no));
 function noteFor(it){const[s,d]=it.op.split("-");if(!inside.at)return"";const set=insideSet();
   if(d==="giris"&&set.has(s+"-"+it.no))return"Bu fiş zaten içeride görünüyor";
   if(d==="cikis"&&!set.has(s+"-"+it.no)&&!S.items.some(x=>x.op===s+"-giris"&&x.no===it.no))return"Girişi kayıtlı görünmüyor";return"";}
