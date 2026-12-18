@@ -389,13 +389,9 @@ function wordsOf(data){if(Array.isArray(data.words)&&data.words.length)return da
 let votes=[];
 function handle(data,g){
   const[a,b]=digitRange();const now=Date.now();votes=votes.filter(v=>now-v.t<1500);
-  let ws=wordsOf(data).map(w=>({text:String(w.text||"").replace(/\D/g,""),conf:w.confidence,bbox:w.bbox,sym:(w.symbols||[]).map(s=>s.confidence),line:w._line}));
-  /* aynı satırda bitişik parçaları birleştir (98 960 gibi bölünmüşse) */
-  const joined=[];for(let i=0;i<ws.length;i++){const w=ws[i],n=ws[i+1];
-    if(n&&w.bbox&&n.bbox&&w.line===n.line&&w.text.length<a&&(w.text+n.text).length>=a&&(w.text+n.text).length<=b&&n.bbox.x0-w.bbox.x1<(w.bbox.y1-w.bbox.y0)*.8)
-      joined.push({text:w.text+n.text,conf:Math.min(w.conf,n.conf),bbox:{x0:w.bbox.x0,y0:Math.min(w.bbox.y0,n.bbox.y0),x1:n.bbox.x1,y1:Math.max(w.bbox.y1,n.bbox.y1)},sym:w.sym.concat(n.sym)});}
-  ws=ws.concat(joined);
-  let cands=ws.filter(w=>w.text.length>=a&&w.text.length<=b&&w.bbox);
+  /* Fiş No her zaman bitişik basılı: sadece arasında boşluk ya da işaret olmayan tek rakam grubu kabul edilir */
+  let ws=wordsOf(data).map(w=>{const r=String(w.text||"").trim();return{whole:/^\d+$/.test(r),text:r.replace(/\D/g,""),conf:w.confidence,bbox:w.bbox,sym:(w.symbols||[]).map(s=>s.confidence),line:w._line};});
+  let cands=ws.filter(w=>w.whole&&w.text.length>=a&&w.text.length<=b&&w.bbox);
   if(!cands.length&&!ws.length){const t=((data.text||"").match(/\d+/g)||[]).find(t=>t.length>=a&&t.length<=b);if(t)cands=[{text:t,conf:data.confidence,sym:[],bbox:null}];}
   const quad=bb=>[[bb.x0,bb.y0],[bb.x1,bb.y0],[bb.x1,bb.y1],[bb.x0,bb.y1]].map(p=>backMap(g,p[0],p[1]));
   if(!cands.length){if(!votes.length)note(ws.length?"Okunuyor…":"Çerçevede numara yok.",0);
