@@ -97,6 +97,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weig
 <div class="tabs" role="tablist">
   <button id="tabSes" role="tab" aria-selected="true">Okut</button>
   <button id="tabIn" role="tab" aria-selected="false">İçeride olanlar</button>
+  <button id="tabEs" role="tab" aria-selected="false">Eşleşenler</button>
 </div>
 
 <section id="vSes">
@@ -152,6 +153,11 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weig
   <div class="read" id="inState"></div>
   <div class="inside" id="inside"></div>
   <button id="inRef" style="margin-top:10px;width:100%">Yenile</button>
+</section>
+
+<section id="vEs" hidden>
+  <div class="read" id="esState">Birden fazla bölümde girişi olan aynı fiş numaraları.</div>
+  <div class="inside" id="es"></div>
 </section>
 </main>
 
@@ -459,12 +465,21 @@ async function loadInside(){
 }
 $("q").addEventListener("input",renderInside);$("inRef").onclick=loadInside;
 
+/* ---------- eşleşenler: aynı numaranın birden fazla bölümde girişi ---------- */
+function matches(){const m={};const add=(no,b,tarih,kaynak)=>{no=String(no);b=String(b||"").toLowerCase();if(!no||!STAGES.some(x=>x[0]===b))return;(m[no]=m[no]||{})[b]=m[no][b]||{tarih,kaynak};};
+  inside.list.forEach(v=>add(v.no,v.bolum,v.tarih||"","kayıtlı"));
+  S.items.forEach(i=>{const[b,d]=i.op.split("-");if(d==="giris")add(i.no,b,fmtD(i.ts),"bu oturum");});
+  return Object.entries(m).filter(([,v])=>Object.keys(v).length>1).sort((a,b)=>a[0].localeCompare(b[0]));}
+function renderEs(){const L=matches();
+  $("es").innerHTML=`<div class="box"><h2>Aynı numara <span>${L.length}</span></h2>${L.length?L.map(([no,v])=>`<div class="row"><div><div class="no">${esc(no)}</div><div class="meta">${STAGES.filter(x=>v[x[0]]).map(x=>esc(x[1])+" girişi"+(v[x[0]].tarih?" "+esc(v[x[0]].tarih):"")).join(" · ")}</div></div></div>`).join(""):`<div class="empty">Birden fazla bölümde girişi olan numara yok.</div>`}</div>`;
+  $("esState").textContent=(inside.at?`İçeride listesi ${fmtD(inside.at)} ${fmtT(inside.at).slice(0,5)} tarihli. `:"")+"Bu oturumda okutulan girişler de dahil.";}
+
 /* ---------- settings, tabs ---------- */
 function renderSettings(){$("digits").value=S.digits;$("apiState").textContent=api?"Bağlı":"Bağlı değil";$("apiDel").hidden=!api;}
 $("digits").onchange=e=>{S.digits=e.target.value;persist();};
 $("apiDel").onclick=async()=>{if(await ask("Kayıt bağlantısını bu telefondan kaldırayım mı? E-Tablodaki kayıtlar silinmez.")){api="";ls.del(AKEY);renderSettings();}};
-function tab(t){$("tabSes").setAttribute("aria-selected",t==="s");$("tabIn").setAttribute("aria-selected",t==="i");$("vSes").hidden=t!=="s";$("vIn").hidden=t!=="i";if(t==="i")loadInside();}
-$("tabSes").onclick=()=>tab("s");$("tabIn").onclick=()=>tab("i");
+function tab(t){$("tabSes").setAttribute("aria-selected",t==="s");$("tabIn").setAttribute("aria-selected",t==="i");$("tabEs").setAttribute("aria-selected",t==="e");$("vSes").hidden=t!=="s";$("vIn").hidden=t!=="i";$("vEs").hidden=t!=="e";if(t==="i")loadInside();if(t==="e")renderEs();}
+$("tabSes").onclick=()=>tab("s");$("tabIn").onclick=()=>tab("i");$("tabEs").onclick=()=>tab("e");
 
 renderOps();renderList();renderSettings();renderInside();
 if(api)loadInside();
