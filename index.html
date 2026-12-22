@@ -56,11 +56,17 @@ input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);bac
 .manual input{flex:1;font-family:"Geist Mono",monospace;font-size:20px}
 .manual button{flex:none}
 .list{margin-top:12px;display:grid;gap:6px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .row .no{font-family:"Geist Mono",monospace;font-size:22px;font-weight:700;line-height:1.1}
 .row .meta{font-size:13px;color:var(--mut)}
 .row .note{font-size:13px;color:var(--warn)}
 .row button{min-height:40px;font-size:14px}
+.row .ck{width:28px;height:28px;margin:0;accent-color:#25d366}
+.row.sel{border-color:#25d366}
+.selbar{display:flex;gap:8px;margin:10px 0 8px}
+.selbar button{min-height:44px}
+.selbar .wa{flex:1;background:#25d366;color:#fff;border-color:#25d366;font-weight:700}
+.selbar .wa:disabled{opacity:.45}
 .row.new{animation:flash 1s}
 @keyframes flash{from{background:color-mix(in srgb,var(--ok) 30%,var(--card))}to{background:var(--card)}}
 .empty{color:var(--mut);font-size:14px;padding:10px 2px}
@@ -131,6 +137,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weig
     <button type="submit">Ekle</button>
   </form>
 
+  <div class="selbar" id="selbar" hidden><button id="selAll" type="button">Tümünü seç</button><button class="wa" id="waSend" type="button" disabled>WhatsApp'tan gönder</button></div>
   <div class="list" id="list"></div>
   <div id="saveMsg"></div>
 
@@ -215,9 +222,18 @@ function noteFor(it){const[s,d]=it.op.split("-");const dp=domPrefix();if(dp&&it.
   if(d==="cikis"&&!set.has(s+"-"+it.no)&&!S.items.some(x=>x.op===s+"-giris"&&x.no===it.no))return"Girişi kayıtlı görünmüyor";return"";}
 function renderList(){
   const L=S.items.slice().reverse();
-  $("list").innerHTML=L.length?L.map(it=>{const n=noteFor(it);return `<div class="row${it.id===newId?" new":""}"><div><div class="no">${esc(it.no)}</div><div class="meta">${esc(opName(it.op))} · ${fmtT(it.ts)}${it.src==="elle"?" · elle":""}</div>${n?`<div class="note">${esc(n)}</div>`:""}</div><button data-x="${esc(it.id)}">Sil</button></div>`;}).join(""):`<div class="empty">Bu oturumda henüz fiş yok.</div>`;
-  newId=null;const n=S.items.length;$("save").textContent=n?`Kaydet (${n} fiş)`:"Kaydet";$("save").disabled=!n;renderOps();
+  $("list").innerHTML=L.length?L.map(it=>{const n=noteFor(it);const on=sel.has(it.id);return `<div class="row${it.id===newId?" new":""}${on?" sel":""}"><input type="checkbox" class="ck" data-s="${esc(it.id)}" ${on?"checked":""} aria-label="${esc(it.no)} seç"><div><div class="no">${esc(it.no)}</div><div class="meta">${esc(opName(it.op))} · ${fmtT(it.ts)}${it.src==="elle"?" · elle":""}</div>${n?`<div class="note">${esc(n)}</div>`:""}</div><button data-x="${esc(it.id)}">Sil</button></div>`;}).join(""):`<div class="empty">Bu oturumda henüz fiş yok.</div>`;
+  newId=null;const ids=new Set(S.items.map(i=>i.id));[...sel].forEach(id=>{if(!ids.has(id))sel.delete(id);});renderSel();const n=S.items.length;$("save").textContent=n?`Kaydet (${n} fiş)`:"Kaydet";$("save").disabled=!n;renderOps();
 }
+/* ---------- seçip WhatsApp'tan gönder ---------- */
+const sel=new Set();
+function renderSel(){const n=sel.size,t=S.items.length;$("selbar").hidden=!t;$("waSend").disabled=!n;$("waSend").textContent=n?`WhatsApp'tan gönder (${n})`:"Fiş seç, WhatsApp'tan gönder";$("selAll").textContent=t&&n===t?"Seçimi kaldır":"Tümünü seç";}
+$("list").addEventListener("change",e=>{const c=e.target.closest("input[data-s]");if(!c)return;if(c.checked)sel.add(c.dataset.s);else sel.delete(c.dataset.s);c.closest(".row").classList.toggle("sel",c.checked);renderSel();});
+$("selAll").onclick=()=>{if(sel.size===S.items.length)sel.clear();else S.items.forEach(i=>sel.add(i.id));renderList();};
+$("waSend").onclick=()=>{const L=S.items.filter(i=>sel.has(i.id)).sort((a,b)=>a.ts-b.ts);if(!L.length)return;
+  const g={};L.forEach(i=>{const k=i.op+"|"+fmtD(i.ts);(g[k]=g[k]||[]).push(i.no);});
+  const txt=Object.entries(g).map(([k,nos])=>{const[op,dt]=k.split("|");return `*${opName(op)}* · ${dt} (${nos.length})\n`+nos.join("\n");}).join("\n\n")+(Object.keys(g).length>1?`\n\nToplam ${L.length} fiş`:"");
+  const u="https://wa.me/?text="+encodeURIComponent(txt);const w=window.open(u,"_blank");if(!w)location.href=u;};
 $("list").addEventListener("click",e=>{const x=e.target.closest("button[data-x]");if(!x)return;S.items=S.items.filter(i=>i.id!==x.dataset.x);persist();renderList();});
 const isDup=(no,op)=>S.items.some(i=>i.op===op&&i.no===no);
 function addNo(no,src){
