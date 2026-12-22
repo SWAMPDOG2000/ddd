@@ -231,8 +231,10 @@ function renderSel(){const n=sel.size,t=S.items.length;$("selbar").hidden=!t;$("
 $("list").addEventListener("change",e=>{const c=e.target.closest("input[data-s]");if(!c)return;if(c.checked)sel.add(c.dataset.s);else sel.delete(c.dataset.s);c.closest(".row").classList.toggle("sel",c.checked);renderSel();});
 $("selAll").onclick=()=>{if(sel.size===S.items.length)sel.clear();else S.items.forEach(i=>sel.add(i.id));renderList();};
 $("waSend").onclick=()=>{const L=S.items.filter(i=>sel.has(i.id)).sort((a,b)=>a.ts-b.ts);if(!L.length)return;
-  const g={};L.forEach(i=>{const k=i.op+"|"+fmtD(i.ts);(g[k]=g[k]||[]).push(i.no);});
-  const txt=Object.entries(g).map(([k,nos])=>{const[op,dt]=k.split("|");return `*${opName(op)}* · ${dt} (${nos.length})\n`+nos.join("\n");}).join("\n\n")+(Object.keys(g).length>1?`\n\nToplam ${L.length} fiş`:"");
+  /* üstte işlemin adı bir kez, altında numaralar okutma sırasıyla */
+  const g={};L.forEach(i=>{(g[i.op]=g[i.op]||[]).push(i.no);});
+  const txt=Object.entries(g).map(([op,nos])=>opName(op)+"\n"+nos.join("\n")).join("\n\n");
+  try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{});}catch(e){}
   const u="https://wa.me/?text="+encodeURIComponent(txt);const w=window.open(u,"_blank");if(!w)location.href=u;};
 $("list").addEventListener("click",e=>{const x=e.target.closest("button[data-x]");if(!x)return;S.items=S.items.filter(i=>i.id!==x.dataset.x);persist();renderList();});
 const isDup=(no,op)=>S.items.some(i=>i.op===op&&i.no===no);
