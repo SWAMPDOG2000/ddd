@@ -70,6 +70,47 @@ input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);bac
 .row.new{animation:flash 1s}
 @keyframes flash{from{background:color-mix(in srgb,var(--ok) 30%,var(--card))}to{background:var(--card)}}
 .empty{color:var(--mut);font-size:14px;padding:10px 2px}
+/* eşleşenler */
+.eschart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.eschart .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.eschart .big{font-family:"Geist Mono",monospace;font-size:40px;font-weight:700;line-height:1}
+.eschart .cap{color:var(--mut);font-size:14px}
+.stack{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--line);margin:10px 0 6px}
+.stack i{display:block;height:100%}
+.c-j{background:var(--ok)}.c-p{background:#f5b400}.c-r{background:var(--bad)}.c-w{background:transparent}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}
+.leg b{font-family:"Geist Mono",monospace;color:var(--ink)}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--dot)}
+.secs{display:grid;gap:6px;margin-top:10px}
+.sec{display:grid;grid-template-columns:62px minmax(0,1fr) 54px;align-items:center;gap:8px;font-size:14px}
+.sec .bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--line)}
+.sec .num{font-family:"Geist Mono",monospace;text-align:right}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 6px}
+.seg button{padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.hint{font-size:13px;color:var(--mut);margin-bottom:8px}
+.esl{display:grid;gap:6px}
+.esh{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-weight:700;font-size:14px;text-align:center;padding:0 11px;position:sticky;top:0;background:var(--bg);z-index:1;padding-bottom:4px}
+.swp{position:relative;border-radius:12px;overflow:hidden;background:var(--line)}
+.swp::before,.swp::after{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-weight:700;color:#fff;padding:0 16px;opacity:0}
+.swp::before{content:"✓ Aldım";left:0;right:0;background:#1f9d4c}
+.swp::after{content:"✗ Almadım";left:0;right:0;justify-content:flex-end;background:#d23a2c}
+.swp.all::before{content:"✓ Birleştir"}.swp.all::after{content:"✗ Eksik"}
+.swp[data-dir=r]::before,.swp[data-dir=l]::after{opacity:1}
+.sw{position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .18s}
+.sw.drag{transition:none}
+.sw .no{font-family:"Geist Mono",monospace;font-size:24px;font-weight:700;line-height:1.1}
+.sw.one{display:flex;justify-content:space-between;align-items:center}
+.st{font-size:14px;font-weight:700;color:var(--mut)}
+.sw.g{background:light-dark(#dff5e6,#123d22);border-color:var(--ok)}.sw.g .st{color:var(--ok)}
+.sw.r{background:light-dark(#fde4e1,#4a1a16);border-color:var(--bad)}.sw.r .st{color:var(--bad)}
+.sw.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px}
+.cell{border-radius:8px;padding:6px 6px;font-family:"Geist Mono",monospace;font-size:18px;font-weight:700;text-align:center;border:1px solid var(--line)}
+.cell.g{background:#1f9d4c;color:#fff;border-color:#1f9d4c}.cell.r{background:#d23a2c;color:#fff;border-color:#d23a2c}
+.sw.tri .jl{grid-column:1/-1;text-align:center;font-weight:700;font-size:14px;line-height:1.2}
+.sw.tri.j{background:#1f9d4c;border-color:#1f9d4c}.sw.tri.j .cell{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5);color:#fff}.sw.tri.j .jl{color:#fff}
+.sw.tri.x{border:2px solid #d23a2c}.sw.tri.x .jl{color:var(--bad)}
+.esfoot{display:flex;justify-content:flex-end;margin-top:12px}
 .savebar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
 .savebar div{max-width:720px;margin:0 auto;display:flex;gap:8px}
 .savebar .pri{flex:1;min-height:52px;font-size:18px}
@@ -163,8 +204,12 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weig
 </section>
 
 <section id="vEs" hidden>
-  <div class="read" id="esState">Birden fazla bölümde girişi olan aynı fiş numaraları.</div>
-  <div class="inside" id="es"></div>
+  <div class="eschart" id="esChart"></div>
+  <div class="seg" id="esSeg"><button data-v="all" aria-pressed="true">Topluca</button><button data-v="saya" aria-pressed="false">Saya</button><button data-v="salpa" aria-pressed="false">Salpa</button><button data-v="mostra" aria-pressed="false">Mostra</button></div>
+  <div class="hint" id="esHint"></div>
+  <div class="esl" id="es"></div>
+  <div class="read" id="esState"></div>
+  <div class="esfoot"><button id="esClear" type="button">İşaretleri temizle</button></div>
 </section>
 </main>
 
@@ -483,14 +528,51 @@ async function loadInside(){
 }
 $("q").addEventListener("input",renderInside);$("inRef").onclick=loadInside;
 
-/* ---------- eşleşenler: aynı numaranın birden fazla bölümde girişi ---------- */
-function matches(){const m={};const add=(no,b,tarih,kaynak)=>{no=String(no);b=String(b||"").toLowerCase();if(!no||!STAGES.some(x=>x[0]===b))return;(m[no]=m[no]||{})[b]=m[no][b]||{tarih,kaynak};};
-  inside.list.forEach(v=>add(v.no,v.bolum,v.tarih||"","kayıtlı"));
-  S.items.forEach(i=>{const[b,d]=i.op.split("-");if(d==="giris")add(i.no,b,fmtD(i.ts),"bu oturum");});
-  return Object.entries(m).filter(([,v])=>Object.keys(v).length>1).sort((a,b)=>a[0].localeCompare(b[0]));}
-function renderEs(){const L=matches();
-  $("es").innerHTML=`<div class="box"><h2>Aynı numara <span>${L.length}</span></h2>${L.length?L.map(([no,v])=>`<div class="row"><div><div class="no">${esc(no)}</div><div class="meta">${STAGES.filter(x=>v[x[0]]).map(x=>esc(x[1])+" girişi"+(v[x[0]].tarih?" "+esc(v[x[0]].tarih):"")).join(" · ")}</div></div></div>`).join(""):`<div class="empty">Birden fazla bölümde girişi olan numara yok.</div>`}</div>`;
+/* ---------- eşleşenler ----------
+   Kaynak: İçeride listesi + bu oturumda okutulan girişler. Bir numara MATCH_MIN bölümde varsa eşleşmiş sayılır.
+   İşaretler telefonda tutulur (tabloya yazılmaz): bölüm işareti g=aldım, r=almadım; topluca işareti g=birleşti, r=eksik. */
+const MATCH_MIN=3, EKEY="fis_live_esles_v1";
+let EM=Object.assign({m:{},j:{}},ls.get(EKEY,{}));let esView="all";
+const saveEM=()=>ls.set(EKEY,EM);
+function presence(){const m={};const add=(no,b)=>{no=String(no);b=String(b||"").toLowerCase();if(!no||!STAGES.some(x=>x[0]===b))return;(m[no]=m[no]||new Set()).add(b);};
+  inside.list.forEach(v=>add(v.no,v.bolum));
+  S.items.forEach(i=>{const[b,d]=i.op.split("-");if(d==="giris")add(i.no,b);});return m;}
+function matches(){const m=presence();return Object.keys(m).filter(no=>m[no].size>=MATCH_MIN).sort((x,y)=>Number(x)-Number(y)||x.localeCompare(y)).map(no=>[no,m[no]]);}
+const mk=(b,no)=>EM.m[b+":"+no]||"";
+function setStatus(no){const j=EM.j[no];if(j==="g")return"j";if(j==="r")return"r";return STAGES.some(([b])=>mk(b,no))?"p":"w";}
+function renderChart(L){const n=L.length,c={j:0,p:0,r:0,w:0};L.forEach(([no])=>c[setStatus(no)]++);
+  const pc=k=>n?(c[k]/n*100):0;
+  const secs=STAGES.map(([b,bl])=>{let g=0,r=0;L.forEach(([no])=>{const v=mk(b,no);if(v==="g")g++;else if(v==="r")r++;});
+    return `<div class="sec"><span>${bl}</span><div class="bar"><i class="c-j" style="width:${n?g/n*100:0}%"></i><i class="c-r" style="width:${n?r/n*100:0}%"></i></div><span class="num">${g}/${n}</span></div>`;}).join("");
+  $("esChart").innerHTML=`<div class="top"><div><div class="big">${c.j}<span class="cap"> / ${n}</span></div><div class="cap">takım birleşti</div></div><div class="cap" style="text-align:right">${n} eşleşen numara<br>${MATCH_MIN===3?"üç bölümde de var":"en az "+MATCH_MIN+" bölümde var"}</div></div>
+  <div class="stack" role="img" aria-label="${c.j} birleşti, ${c.p} toplanıyor, ${c.r} eksik, ${c.w} bekliyor"><i class="c-j" style="width:${pc("j")}%"></i><i class="c-p" style="width:${pc("p")}%"></i><i class="c-r" style="width:${pc("r")}%"></i></div>
+  <div class="leg"><span style="--dot:var(--ok)">Birleşti <b>${c.j}</b></span><span style="--dot:#f5b400">Toplanıyor <b>${c.p}</b></span><span style="--dot:var(--bad)">Eksik <b>${c.r}</b></span><span style="--dot:var(--line)">Bekliyor <b>${c.w}</b></span></div>
+  <div class="secs">${secs}</div>`;}
+function renderEs(){const L=matches();renderChart(L);
+  document.querySelectorAll("#esSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===esView));
+  $("esHint").textContent=esView==="all"?"Satırı sağa kaydır: takım birleşti. Sola kaydır: eksik. Dokunmak bir şey değiştirmez.":"Sağa kaydır: aldım (yeşil). Sola kaydır: almadım (kırmızı). Dokunmak bir şey değiştirmez.";
+  if(!L.length){const m=presence(),two=Object.keys(m).filter(no=>m[no].size===MATCH_MIN-1).sort();
+    $("es").innerHTML=`<div class="empty">Üç bölümde birden olan numara yok.${two.length?` İki bölümde olan ${two.length} numara var: ${two.slice(0,6).map(no=>esc(no)+" ("+STAGES.filter(x=>m[no].has(x[0])).map(x=>x[1]).join(", ")+")").join(", ")}${two.length>6?"…":""}`:""}</div>`;}
+  else if(esView==="all"){
+    $("es").innerHTML=`<div class="esh">${STAGES.map(x=>`<span>${x[1]}</span>`).join("")}</div>`+L.map(([no])=>{const st=EM.j[no];
+      return `<div class="swp all"><div class="sw tri${st==="g"?" j":st==="r"?" x":""}" data-k="j:${esc(no)}">${STAGES.map(([b])=>{const v=mk(b,no);return `<div class="cell${v&&st!=="g"?" "+v:""}">${esc(no)}</div>`;}).join("")}${st==="g"?`<div class="jl">✓ Takım birleşti</div>`:st==="r"?`<div class="jl">✗ Eksik</div>`:""}</div></div>`;}).join("");}
+  else{const b=esView;
+    $("es").innerHTML=L.map(([no])=>{const v=mk(b,no);return `<div class="swp"><div class="sw one${v?" "+v:""}" data-k="m:${b}:${esc(no)}"><span class="no">${esc(no)}</span><span class="st">${v==="g"?"✓ Aldım":v==="r"?"✗ Almadım":""}</span></div></div>`;}).join("");}
   $("esState").textContent=(inside.at?`İçeride listesi ${fmtD(inside.at)} ${fmtT(inside.at).slice(0,5)} tarihli. `:"")+"Bu oturumda okutulan girişler de dahil.";}
+function setMark(k,v){const p=k.split(":");if(p[0]==="j")EM.j[p[1]]=v;else EM.m[p[1]+":"+p[2]]=v;saveEM();try{navigator.vibrate&&navigator.vibrate(v==="g"?40:[40,40,40]);}catch(e){}renderEs();}
+/* kaydırma: yalnızca yatay hareket sayılır; dokunma ve dikey kaydırma bir şey değiştirmez */
+(function(){let st=null;const box=$("es");
+  const reset=()=>{if(st){st.r.classList.remove("drag");st.r.style.transform="";delete st.r.parentElement.dataset.dir;}st=null;};
+  box.addEventListener("pointerdown",e=>{const r=e.target.closest(".sw");if(!r)return;st={r,x:e.clientX,y:e.clientY,mode:0,dx:0};});
+  box.addEventListener("pointermove",e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
+    if(st.mode===0){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){reset();return;}
+      if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5){st.mode=1;st.r.classList.add("drag");try{st.r.setPointerCapture(e.pointerId);}catch(_){}}}
+    if(st.mode===1){st.dx=dx;st.r.style.transform=`translateX(${dx}px)`;st.r.parentElement.dataset.dir=dx>0?"r":"l";if(e.cancelable)e.preventDefault();}});
+  box.addEventListener("pointerup",()=>{if(!st)return;const{r,mode,dx}=st,thr=Math.max(60,Math.min(90,(r.offsetWidth||0)*.25));reset();
+    if(mode===1&&Math.abs(dx)>=thr)setMark(r.dataset.k,dx>0?"g":"r");});
+  box.addEventListener("pointercancel",reset);})();
+$("esSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;esView=b.dataset.v;renderEs();});
+$("esClear").onclick=async()=>{if(await ask("Eşleşenlerdeki tüm yeşil ve kırmızı işaretleri sileyim mi? Fişler ve kayıtlar silinmez.")){EM={m:{},j:{}};saveEM();renderEs();}};
 
 /* ---------- settings, tabs ---------- */
 function renderSettings(){$("digits").value=S.digits;$("apiState").textContent=api?"Bağlı":"Bağlı değil";$("apiDel").hidden=!api;}
