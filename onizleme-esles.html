@@ -90,7 +90,7 @@ input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);bac
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .hint{font-size:13px;color:var(--mut);margin-bottom:8px}
 .esl{display:grid;gap:6px}
-.esh{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-weight:700;font-size:14px;padding:0 10px;position:sticky;top:0;background:var(--bg);z-index:1;padding-bottom:4px}
+.esh{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-weight:700;font-size:14px;text-align:center;padding:0 11px;position:sticky;top:0;background:var(--bg);z-index:1;padding-bottom:4px}
 .swp{position:relative;border-radius:12px;overflow:hidden;background:var(--line)}
 .swp::before,.swp::after{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-weight:700;color:#fff;padding:0 16px;opacity:0}
 .swp::before{content:"✓ Aldım";left:0;right:0;background:#1f9d4c}
@@ -579,7 +579,7 @@ function setMark(k,v){const p=k.split(":");if(p[0]==="j")EM.j[p[1]]=v;else EM.m[
     if(st.mode===0){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){reset();return;}
       if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5){st.mode=1;st.r.classList.add("drag");try{st.r.setPointerCapture(e.pointerId);}catch(_){}}}
     if(st.mode===1){st.dx=dx;st.r.style.transform=`translateX(${dx}px)`;st.r.parentElement.dataset.dir=dx>0?"r":"l";if(e.cancelable)e.preventDefault();}});
-  box.addEventListener("pointerup",()=>{if(!st)return;const{r,mode,dx}=st,thr=Math.max(60,Math.min(110,(r.offsetWidth||0)*.28));reset();
+  box.addEventListener("pointerup",()=>{if(!st)return;const{r,mode,dx}=st,thr=Math.max(60,Math.min(90,(r.offsetWidth||0)*.25));reset();
     if(mode===1&&Math.abs(dx)>=thr)setMark(r.dataset.k,dx>0?"g":"r");});
   box.addEventListener("pointercancel",reset);})();
 $("esSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;esView=b.dataset.v;renderEs();});
