@@ -70,6 +70,26 @@ input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);bac
 .row.new{animation:flash 1s}
 @keyframes flash{from{background:color-mix(in srgb,var(--ok) 30%,var(--card))}to{background:var(--card)}}
 .empty{color:var(--mut);font-size:14px;padding:10px 2px}
+/* içeride */
+.flt{display:grid;gap:8px}
+.flt .seg{margin:0}
+.inbar{display:flex;gap:8px;margin:8px 0}
+.inbar button{flex:1;font-size:14px;padding:0 8px}
+.inbar .del{border-color:var(--bad);color:var(--bad);font-weight:700}
+.dbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0}
+.dbox summary{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;min-height:56px;list-style:none}
+.dbox summary::-webkit-details-marker{display:none}
+.dbox summary::after{content:"▾";grid-column:3;grid-row:1/3;font-size:18px;color:var(--mut);transition:transform .15s}
+.dbox[open] summary::after{transform:rotate(180deg)}
+.dbox .dd{font-family:"Geist Mono",monospace;font-size:20px;font-weight:700}
+.dbox .dc{font-size:14px;color:var(--acc);font-weight:700;justify-self:start}
+.dbox .ds{grid-column:1/3;font-size:13px;color:var(--mut)}
+.dbody{padding:0 12px 12px;display:grid;gap:10px}
+.bg b{display:block;font-size:14px;margin-bottom:4px}
+.chip.sel,button.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+button.chip{min-height:40px;background:var(--card);font-size:16px;padding:0 12px}
+.dact{display:flex;justify-content:flex-end}
+.dact button{font-size:14px;min-height:40px}
 /* eşleşenler */
 .eschart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .eschart .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -197,8 +217,14 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weig
 </section>
 
 <section id="vIn" hidden>
-  <input id="q" inputmode="numeric" placeholder="Fiş no ara" aria-label="Fiş no ara">
+  <div class="flt">
+    <select id="fDate" aria-label="Tarih"><option value="">Tüm tarihler</option></select>
+    <div class="seg" id="fSec"><button data-v="" aria-pressed="true">Tümü</button><button data-v="saya" aria-pressed="false">Saya</button><button data-v="salpa" aria-pressed="false">Salpa</button><button data-v="mostra" aria-pressed="false">Mostra</button></div>
+    <input id="q" inputmode="numeric" placeholder="Fiş no ara" aria-label="Fiş no ara">
+  </div>
   <div class="read" id="inState"></div>
+  <div class="inbar"><button class="del" id="inSelDel" type="button" disabled>Seçilenleri sil</button><button class="del" id="inAllDel" type="button">Listedekileri sil</button></div>
+  <div id="inMsg"></div>
   <div class="inside" id="inside"></div>
   <button id="inRef" style="margin-top:10px;width:100%">Yenile</button>
 </section>
@@ -251,7 +277,7 @@ function persist(){ls.set(KEY,{op:S.op,digits:S.digits,items:S.items});}
 /* ---------- feedback ---------- */
 let tt;function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2000);}
 let actx;function beep(ok){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=ok?1320:300;g.gain.value=.1;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(ok?.1:.28));}catch(e){}try{navigator.vibrate&&navigator.vibrate(ok?50:[70,50,70]);}catch(e){}}
-function ask(text){return new Promise(r=>{$("dlgText").textContent=text;$("dlg").hidden=false;const done=v=>{$("dlg").hidden=true;r(v);};$("dlgYes").onclick=()=>done(true);$("dlgNo").onclick=()=>done(false);});}
+function ask(text,yes){return new Promise(r=>{$("dlgText").textContent=text;$("dlgYes").textContent=yes||"Evet";$("dlg").hidden=false;const done=v=>{$("dlg").hidden=true;r(v);};$("dlgYes").onclick=()=>done(true);$("dlgNo").onclick=()=>done(false);});}
 
 /* ---------- operations + list ---------- */
 function renderOps(){
@@ -260,7 +286,7 @@ function renderOps(){
   $("pOp").textContent=opName(S.op);
 }
 $("ops").addEventListener("click",e=>{const b=e.target.closest("button[data-op]");if(!b)return;S.op=b.dataset.op;persist();renderOps();});
-const insideSet=()=>new Set(inside.list.map(v=>String(v.bolum||"").toLowerCase()+"-"+v.no));
+const insideSet=()=>new Set(visIn().map(v=>String(v.bolum||"").toLowerCase()+"-"+v.no));
 function domPrefix(){const c={};let n=0;S.items.map(x=>x.no).concat(inside.list.map(x=>String(x.no))).forEach(no=>{if(no.length>=4){const p=no.slice(0,2);c[p]=(c[p]||0)+1;n++;}});let best="",bc=0;for(const p in c)if(c[p]>bc){bc=c[p];best=p;}return bc>=3&&bc/n>=.7?best:"";}
 function noteFor(it){const[s,d]=it.op.split("-");const dp=domPrefix();if(dp&&it.src!=="elle"&&!it.no.startsWith(dp))return"Diğerlerine benzemiyor, fişle karşılaştır";if(!inside.at)return"";const set=insideSet();
   if(d==="giris"&&set.has(s+"-"+it.no))return"Bu fiş zaten içeride görünüyor";
@@ -285,7 +311,8 @@ $("list").addEventListener("click",e=>{const x=e.target.closest("button[data-x]"
 const isDup=(no,op)=>S.items.some(i=>i.op===op&&i.no===no);
 function addNo(no,src){
   if(isDup(no,S.op)){return false;}
-  const it={id:uid(),no,op:S.op,ts:Date.now(),src};S.items.push(it);newId=it.id;persist();renderList();
+  const it={id:uid(),no,op:S.op,ts:Date.now(),src};S.items.push(it);newId=it.id;persist();
+  {const[b,d]=S.op.split("-");if(d==="giris")unhide(b,no);}renderList();
   $("pLast").innerHTML=`Son: <b>${esc(no)}</b>`;return true;
 }
 $("manForm").addEventListener("submit",e=>{e.preventDefault();const v=$("manNo").value.replace(/\D/g,"");if(!v){toast("Sadece rakam yaz");return;}
@@ -513,20 +540,72 @@ $("copy").addEventListener("click",async()=>{if(!S.items.length){toast("Kopyalan
   const t=["Tarih\tSaat\tBölüm\tİşlem\tFiş No\tOkuma"].concat(rows().map(r=>[r.tarih,r.saat,r.bolum,r.islem,r.no,r.okuma].join("\t"))).join("\n");
   try{await navigator.clipboard.writeText(t);toast("Liste kopyalandı");}catch(e){toast("Kopyalanamadı");}});
 
-/* ---------- inside ---------- */
+/* ---------- inside ----------
+   Silinen fişler hem telefondan hem tablodan silinir. Tablo cevap verene kadar silinen fiş telefonda gizli tutulur
+   (HKEY), tablo silemezse "bekliyor" kalır ve bağlantı her kurulduğunda yeniden denenir. Aynı numara yeniden
+   giriş olarak okutulursa gizleme kalkar. */
+const HKEY="fis_live_icsil_v1";
+let HID=ls.get(HKEY,{});const saveHID=()=>ls.set(HKEY,HID);
+const bolumOf=v=>{const k=String(v.bolum||"").toLowerCase();return STAGES.find(x=>x[0]===k);};
+const ekey=v=>(bolumOf(v)?bolumOf(v)[1]:String(v.bolum||""))+"|"+String(v.no)+"|"+String(v.tarih||"");
+const visIn=()=>inside.list.filter(v=>!HID[ekey(v)]);
+function unhide(b,no){const bl=(STAGES.find(x=>x[0]===b)||[])[1];let ch=false;for(const k in HID){const p=k.split("|");if(p[0]===bl&&p[1]===no){delete HID[k];ch=true;}}if(ch)saveHID();}
+const dnum=t=>{const m=String(t||"").match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);return m?Number(m[3])*10000+Number(m[2])*100+Number(m[1]):0;};
+let fDate="",fSec="",isel=new Set(),openD=new Set();
+function filtered(){const q=$("q").value.replace(/\D/g,"");
+  return visIn().filter(v=>{const b=bolumOf(v);return b&&(!fDate||v.tarih===fDate)&&(!fSec||b[0]===fSec)&&(!q||String(v.no).includes(q));});}
 function renderInside(){
-  const q=$("q").value.replace(/\D/g,""),by={saya:[],salpa:[],mostra:[]};
-  inside.list.forEach(v=>{const k=String(v.bolum||"").toLowerCase();if(by[k]&&(!q||String(v.no).includes(q)))by[k].push(v);});
-  $("inside").innerHTML=STAGES.map(([s,sl])=>{const L=by[s];return `<div class="box"><h2>${sl} <span>${L.length}</span></h2>${L.length?`<div class="chips">${L.map(v=>`<span class="chip">${esc(v.no)}<small>${esc(v.tarih||"")}</small></span>`).join("")}</div>`:`<div class="empty">İçeride fiş yok.</div>`}</div>`;}).join("");
-  $("inState").textContent=inside.at?`Son güncelleme ${fmtD(inside.at)} ${fmtT(inside.at).slice(0,5)}`:"";
+  const all=visIn(),dates=[...new Set(all.map(v=>v.tarih||""))].sort((x,y)=>dnum(y)-dnum(x));
+  if(fDate&&!dates.includes(fDate))fDate="";
+  $("fDate").innerHTML=`<option value="">Tüm tarihler (${all.length} fiş)</option>`+dates.map(d=>`<option value="${esc(d)}"${d===fDate?" selected":""}>${esc(d||"Tarihsiz")} (${all.filter(v=>(v.tarih||"")===d).length})</option>`).join("");
+  document.querySelectorAll("#fSec button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===fSec));
+  const L=filtered(),keys=new Set(L.map(ekey));[...isel].forEach(k=>{if(!keys.has(k))isel.delete(k);});
+  const by={};L.forEach(v=>{(by[v.tarih||""]=by[v.tarih||""]||[]).push(v);});
+  const ds=Object.keys(by).sort((x,y)=>dnum(y)-dnum(x));
+  $("inside").innerHTML=ds.length?ds.map(d=>{const V=by[d],open=openD.has(d)||!!fDate||ds.length===1||!!$("q").value;
+    const per=STAGES.map(([b,bl])=>[bl,V.filter(v=>bolumOf(v)[0]===b).sort((x,y)=>Number(x.no)-Number(y.no))]).filter(x=>x[1].length);
+    return `<details class="dbox" data-d="${esc(d)}"${open?" open":""}><summary><span class="dd">${esc(d||"Tarihsiz")}</span><span class="dc">${V.length} fiş</span><span class="ds">${per.map(([bl,A])=>esc(bl)+" "+A.length).join(" · ")}</span></summary>
+    <div class="dbody"><div class="dact"><button type="button" data-dsel="${esc(d)}">${V.every(v=>isel.has(ekey(v)))?"Bu günün seçimini kaldır":"Bu günü seç"}</button></div>
+    ${per.map(([bl,A])=>`<div class="bg"><b>${esc(bl)}</b><div class="chips">${A.map(v=>`<button type="button" class="chip" data-k="${esc(ekey(v))}" aria-pressed="${isel.has(ekey(v))}">${esc(v.no)}</button>`).join("")}</div></div>`).join("")}</div></details>`;}).join(""):`<div class="empty">${all.length?"Bu filtreye uyan fiş yok.":"İçeride fiş yok."}</div>`;
+  $("inSelDel").disabled=!isel.size;$("inSelDel").textContent=isel.size?`Seçilenleri sil (${isel.size})`:"Seçilenleri sil";
+  $("inAllDel").disabled=!L.length;$("inAllDel").textContent=`Listedekileri sil (${L.length})`;
+  const bek=Object.values(HID).filter(h=>h.bekliyor).length;
+  $("inState").textContent=(inside.at?`Tablodan son alınma ${fmtD(inside.at)} ${fmtT(inside.at).slice(0,5)}. `:"")+(isel.size?"":"Silmek için numaralara dokunup seç. ")+(bek?`${bek} fiş tablodan silinmeyi bekliyor.`:"");
 }
+function inMsg(t,cls){$("inMsg").innerHTML=t?`<div class="msg ${cls||""}">${esc(t)}</div>`:"";}
+async function sheetDelete(){
+  const items=Object.entries(HID).filter(([,h])=>h.bekliyor).map(([k])=>{const p=k.split("|");return{bolum:p[0],no:p[1],tarih:p.slice(2).join("|")};});
+  if(!items.length)return null;
+  if(!api)return{ok:false,neden:"Kayıt bağlantısı kurulmamış"};
+  try{const r=await fetch(api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({a:"sil",items})});const j=await r.json();
+    if(!j.ok)return{ok:false,neden:j.hata==="Geçersiz istek"?"Tablodaki kod henüz yenilenmedi":(j.hata||"tablo hata verdi")};
+    items.forEach(it=>delete HID[it.bolum+"|"+it.no+"|"+it.tarih]);saveHID();
+    if(Array.isArray(j.icerde)){inside={list:j.icerde,at:Date.now()};ls.set(IKEY,inside);}
+    return{ok:true,n:j.silinen||0,istenen:items.length};}
+  catch(e){return{ok:false,neden:"Tabloya bağlanılamadı"};}
+}
+async function delEntries(list){const n=list.length;if(!n)return;
+  if(!await ask(`Emin misin? ${n} fiş hem uygulamadan hem Google tablosundan silinecek. Silinen fiş geri gelmez.`,`Evet, ${n} fişi sil`))return;
+  list.forEach(v=>{HID[ekey(v)]={at:Date.now(),bekliyor:true};});saveHID();isel.clear();renderInside();renderList();
+  inMsg(`${n} fiş uygulamadan silindi, tablodan siliniyor…`);
+  const r=await sheetDelete();renderInside();renderList();
+  if(r&&r.ok)inMsg(`${n} fiş uygulamadan ve Google tablosundan silindi.`,"ok");
+  else inMsg(`${n} fiş uygulamadan silindi ama Google tablosundan silinemedi: ${r?r.neden:"bilinmeyen hata"}. Tablo bağlantısı her kurulduğunda yeniden denenecek.`,"bad");}
 async function loadInside(){
   if(!api){$("inState").textContent="Kayıt bağlantısı kurulunca burada görünür.";return;}
   $("inState").textContent="Yükleniyor…";
+  if(Object.values(HID).some(h=>h.bekliyor)){const r=await sheetDelete();if(r&&r.ok)inMsg(`Bekleyen ${r.istenen} fiş Google tablosundan da silindi.`,"ok");}
   try{const r=await fetch(api+"?a=icerde");const j=await r.json();if(!j.ok)throw 0;inside={list:j.icerde||[],at:Date.now()};ls.set(IKEY,inside);renderInside();renderList();}
-  catch(e){$("inState").textContent="Güncellenemedi, son bilinen liste gösteriliyor.";}
+  catch(e){renderInside();$("inState").textContent="Güncellenemedi, son bilinen liste gösteriliyor.";}
 }
 $("q").addEventListener("input",renderInside);$("inRef").onclick=loadInside;
+$("fDate").onchange=e=>{fDate=e.target.value;renderInside();};
+$("fSec").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;fSec=b.dataset.v;renderInside();});
+$("inside").addEventListener("toggle",e=>{const d=e.target.closest&&e.target.closest("details[data-d]");if(!d)return;if(d.open)openD.add(d.dataset.d);else openD.delete(d.dataset.d);},true);
+$("inside").addEventListener("click",e=>{const c=e.target.closest("button[data-k]");if(c){const k=c.dataset.k;if(isel.has(k))isel.delete(k);else isel.add(k);renderInside();return;}
+  const ds=e.target.closest("button[data-dsel]");if(ds){const V=filtered().filter(v=>(v.tarih||"")===ds.dataset.dsel),allOn=V.every(v=>isel.has(ekey(v)));V.forEach(v=>allOn?isel.delete(ekey(v)):isel.add(ekey(v)));renderInside();}});
+$("inSelDel").onclick=()=>delEntries(filtered().filter(v=>isel.has(ekey(v))));
+$("inAllDel").onclick=()=>delEntries(filtered());
 
 /* ---------- eşleşenler ----------
    Kaynak: İçeride listesi + bu oturumda okutulan girişler. Bir numara MATCH_MIN bölümde varsa eşleşmiş sayılır.
@@ -535,7 +614,7 @@ const MATCH_MIN=3, EKEY="fis_live_esles_v1";
 let EM=Object.assign({m:{},j:{}},ls.get(EKEY,{}));let esView="all";
 const saveEM=()=>ls.set(EKEY,EM);
 function presence(){const m={};const add=(no,b)=>{no=String(no);b=String(b||"").toLowerCase();if(!no||!STAGES.some(x=>x[0]===b))return;(m[no]=m[no]||new Set()).add(b);};
-  inside.list.forEach(v=>add(v.no,v.bolum));
+  visIn().forEach(v=>add(v.no,v.bolum));
   S.items.forEach(i=>{const[b,d]=i.op.split("-");if(d==="giris")add(i.no,b);});return m;}
 function matches(){const m=presence();return Object.keys(m).filter(no=>m[no].size>=MATCH_MIN).sort((x,y)=>Number(x)-Number(y)||x.localeCompare(y)).map(no=>[no,m[no]]);}
 const mk=(b,no)=>EM.m[b+":"+no]||"";
