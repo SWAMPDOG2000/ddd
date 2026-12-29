@@ -131,6 +131,12 @@ button.chip{min-height:40px;background:var(--card);font-size:16px;padding:0 12px
 .sw.tri.j{background:#1f9d4c;border-color:#1f9d4c}.sw.tri.j .cell{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5);color:#fff}.sw.tri.j .jl{color:#fff}
 .sw.tri.x{border:2px solid #d23a2c}.sw.tri.x .jl{color:var(--bad)}
 .esfoot{display:flex;justify-content:flex-end;margin-top:12px}
+.sortrow{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;color:var(--mut)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1}
+.seg2 button{min-height:40px;font-size:14px}
+.seg2 button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:700}
+.grp{font-size:13px;font-weight:700;color:var(--mut);padding:6px 2px 0;display:flex;justify-content:space-between}
+.grp b{font-family:"Geist Mono",monospace;color:var(--ink);font-size:15px}
 .savebar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
 .savebar div{max-width:720px;margin:0 auto;display:flex;gap:8px}
 .savebar .pri{flex:1;min-height:52px;font-size:18px}
@@ -232,6 +238,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weig
 <section id="vEs" hidden>
   <div class="eschart" id="esChart"></div>
   <div class="seg" id="esSeg"><button data-v="all" aria-pressed="true">Topluca</button><button data-v="saya" aria-pressed="false">Saya</button><button data-v="salpa" aria-pressed="false">Salpa</button><button data-v="mostra" aria-pressed="false">Mostra</button></div>
+  <div class="sortrow"><span>Sırala:</span><div class="seg2" id="esSort"><button data-s="son" aria-pressed="true">Son rakam</button><button data-s="tarih" aria-pressed="false">Tarih</button></div></div>
   <div class="hint" id="esHint"></div>
   <div class="esl" id="es"></div>
   <div class="read" id="esState"></div>
@@ -611,11 +618,24 @@ $("inAllDel").onclick=()=>delEntries(filtered());
    Kaynak: İçeride listesi + bu oturumda okutulan girişler. Bir numara MATCH_MIN bölümde varsa eşleşmiş sayılır.
    İşaretler telefonda tutulur (tabloya yazılmaz): bölüm işareti g=aldım, r=almadım; topluca işareti g=birleşti, r=eksik. */
 const MATCH_MIN=3, EKEY="fis_live_esles_v1";
-let EM=Object.assign({m:{},j:{}},ls.get(EKEY,{}));let esView="all";
+let EM=Object.assign({m:{},j:{}},ls.get(EKEY,{}));let esView="all",esSort="son";
 const saveEM=()=>ls.set(EKEY,EM);
-function presence(){const m={};const add=(no,b)=>{no=String(no);b=String(b||"").toLowerCase();if(!no||!STAGES.some(x=>x[0]===b))return;(m[no]=m[no]||new Set()).add(b);};
-  visIn().forEach(v=>add(v.no,v.bolum));
-  S.items.forEach(i=>{const[b,d]=i.op.split("-");if(d==="giris")add(i.no,b);});return m;}
+let esDt={};/* numara -> bölüm -> okutma tarihi (yyyymmdd) */
+function presence(){const m={};esDt={};const add=(no,b,t)=>{no=String(no);b=String(b||"").toLowerCase();if(!no||!STAGES.some(x=>x[0]===b))return;(m[no]=m[no]||new Set()).add(b);
+    const n=dnum(t),o=(esDt[no]=esDt[no]||{});if(n>(o[b]||0))o[b]=n;};
+  visIn().forEach(v=>add(v.no,v.bolum,v.tarih));
+  S.items.forEach(i=>{const[b,d]=i.op.split("-");if(d==="giris")add(i.no,b,fmtD(i.ts));});return m;}
+/* Sıralama: "son" = son rakam 0-9, aynı son rakamda numara küçükten büyüğe.
+   "tarih" = en yeni önce; bölüm görünümünde o bölümün okutma tarihi, Topluca'da üç bölümden en yeni tarih (takımın tamamlandığı gün). */
+const lastD=no=>Number(String(no).slice(-1));
+const sortDate=no=>{const o=esDt[no]||{};return esView==="all"?Math.max(0,...Object.values(o)):(o[esView]||0);};
+const dtxt=n=>n?String(n%100).padStart(2,"0")+"."+String(Math.floor(n/100)%100).padStart(2,"0")+"."+Math.floor(n/10000):"Tarihsiz";
+function sortEs(L){const A=L.slice();
+  if(esSort==="tarih")A.sort((x,y)=>sortDate(y[0])-sortDate(x[0])||Number(x[0])-Number(y[0]));
+  else A.sort((x,y)=>lastD(x[0])-lastD(y[0])||Number(x[0])-Number(y[0]));return A;}
+const grpKey=no=>esSort==="tarih"?dtxt(sortDate(no)):"Son rakamı "+lastD(no);
+function withGroups(L,row){let prev=null,out="";const cnt={};L.forEach(([no])=>{const k=grpKey(no);cnt[k]=(cnt[k]||0)+1;});
+  L.forEach(x=>{const k=grpKey(x[0]);if(k!==prev){out+=`<div class="grp"><span>${esc(k)}</span><b>${cnt[k]}</b></div>`;prev=k;}out+=row(x);});return out;}
 function matches(){const m=presence();return Object.keys(m).filter(no=>m[no].size>=MATCH_MIN).sort((x,y)=>Number(x)-Number(y)||x.localeCompare(y)).map(no=>[no,m[no]]);}
 const mk=(b,no)=>EM.m[b+":"+no]||"";
 function setStatus(no){const j=EM.j[no];if(j==="g")return"j";if(j==="r")return"r";return STAGES.some(([b])=>mk(b,no))?"p":"w";}
@@ -627,16 +647,17 @@ function renderChart(L){const n=L.length,c={j:0,p:0,r:0,w:0};L.forEach(([no])=>c
   <div class="stack" role="img" aria-label="${c.j} birleşti, ${c.p} toplanıyor, ${c.r} eksik, ${c.w} bekliyor"><i class="c-j" style="width:${pc("j")}%"></i><i class="c-p" style="width:${pc("p")}%"></i><i class="c-r" style="width:${pc("r")}%"></i></div>
   <div class="leg"><span style="--dot:var(--ok)">Birleşti <b>${c.j}</b></span><span style="--dot:#f5b400">Toplanıyor <b>${c.p}</b></span><span style="--dot:var(--bad)">Eksik <b>${c.r}</b></span><span style="--dot:var(--line)">Bekliyor <b>${c.w}</b></span></div>
   <div class="secs">${secs}</div>`;}
-function renderEs(){const L=matches();renderChart(L);
+function renderEs(){let L=matches();renderChart(L);L=sortEs(L);
   document.querySelectorAll("#esSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===esView));
+  document.querySelectorAll("#esSort button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===esSort));
   $("esHint").textContent=esView==="all"?"Satırı sağa kaydır: takım birleşti. Sola kaydır: eksik. Dokunmak bir şey değiştirmez.":"Sağa kaydır: aldım (yeşil). Sola kaydır: almadım (kırmızı). Dokunmak bir şey değiştirmez.";
   if(!L.length){const m=presence(),two=Object.keys(m).filter(no=>m[no].size===MATCH_MIN-1).sort();
     $("es").innerHTML=`<div class="empty">Üç bölümde birden olan numara yok.${two.length?` İki bölümde olan ${two.length} numara var: ${two.slice(0,6).map(no=>esc(no)+" ("+STAGES.filter(x=>m[no].has(x[0])).map(x=>x[1]).join(", ")+")").join(", ")}${two.length>6?"…":""}`:""}</div>`;}
   else if(esView==="all"){
-    $("es").innerHTML=`<div class="esh">${STAGES.map(x=>`<span>${x[1]}</span>`).join("")}</div>`+L.map(([no])=>{const st=EM.j[no];
-      return `<div class="swp all"><div class="sw tri${st==="g"?" j":st==="r"?" x":""}" data-k="j:${esc(no)}">${STAGES.map(([b])=>{const v=mk(b,no);return `<div class="cell${v&&st!=="g"?" "+v:""}">${esc(no)}</div>`;}).join("")}${st==="g"?`<div class="jl">✓ Takım birleşti</div>`:st==="r"?`<div class="jl">✗ Eksik</div>`:""}</div></div>`;}).join("");}
+    $("es").innerHTML=`<div class="esh">${STAGES.map(x=>`<span>${x[1]}</span>`).join("")}</div>`+withGroups(L,([no])=>{const st=EM.j[no];
+      return `<div class="swp all"><div class="sw tri${st==="g"?" j":st==="r"?" x":""}" data-k="j:${esc(no)}">${STAGES.map(([b])=>{const v=mk(b,no);return `<div class="cell${v&&st!=="g"?" "+v:""}">${esc(no)}</div>`;}).join("")}${st==="g"?`<div class="jl">✓ Takım birleşti</div>`:st==="r"?`<div class="jl">✗ Eksik</div>`:""}</div></div>`;});}
   else{const b=esView;
-    $("es").innerHTML=L.map(([no])=>{const v=mk(b,no);return `<div class="swp"><div class="sw one${v?" "+v:""}" data-k="m:${b}:${esc(no)}"><span class="no">${esc(no)}</span><span class="st">${v==="g"?"✓ Aldım":v==="r"?"✗ Almadım":""}</span></div></div>`;}).join("");}
+    $("es").innerHTML=withGroups(L,([no])=>{const v=mk(b,no);return `<div class="swp"><div class="sw one${v?" "+v:""}" data-k="m:${b}:${esc(no)}"><span class="no">${esc(no)}</span><span class="st">${v==="g"?"✓ Aldım":v==="r"?"✗ Almadım":""}</span></div></div>`;});}
   $("esState").textContent=(inside.at?`İçeride listesi ${fmtD(inside.at)} ${fmtT(inside.at).slice(0,5)} tarihli. `:"")+"Bu oturumda okutulan girişler de dahil.";}
 function setMark(k,v){const p=k.split(":");if(p[0]==="j")EM.j[p[1]]=v;else EM.m[p[1]+":"+p[2]]=v;saveEM();try{navigator.vibrate&&navigator.vibrate(v==="g"?40:[40,40,40]);}catch(e){}renderEs();}
 /* kaydırma: yalnızca yatay hareket sayılır; dokunma ve dikey kaydırma bir şey değiştirmez */
@@ -651,6 +672,7 @@ function setMark(k,v){const p=k.split(":");if(p[0]==="j")EM.j[p[1]]=v;else EM.m[
     if(mode===1&&Math.abs(dx)>=thr)setMark(r.dataset.k,dx>0?"g":"r");});
   box.addEventListener("pointercancel",reset);})();
 $("esSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;esView=b.dataset.v;renderEs();});
+$("esSort").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;esSort=b.dataset.s;renderEs();});
 $("esClear").onclick=async()=>{if(await ask("Eşleşenlerdeki tüm yeşil ve kırmızı işaretleri sileyim mi? Fişler ve kayıtlar silinmez.")){EM={m:{},j:{}};saveEM();renderEs();}};
 
 /* ---------- settings, tabs ---------- */
