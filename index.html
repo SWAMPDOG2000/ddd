@@ -26,6 +26,9 @@ input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);bac
 .ops .lab{font-weight:700;padding-right:4px}
 .ops button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:700}
 .ops .topc{grid-column:2/-1}
+.ops .topc[aria-pressed=true]{background:#1f9d4c;border-color:#1f9d4c;color:#fff;font-weight:700}
+.ops .back{font-size:14px}
+.scanTop{width:100%;min-height:52px;font-size:17px;margin-bottom:8px}
 .ops .cnt{font-family:"Geist Mono",monospace;font-size:13px;opacity:.85;margin-left:4px}
 .cam{position:relative;margin-top:10px;background:#000;border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;line-height:0}
 .cam video{width:100%;height:26vh;min-height:150px;display:block;object-fit:cover;background:#000;transform-origin:50% 50%}
@@ -304,18 +307,20 @@ let actx;function beep(ok){try{actx=actx||new AudioContext();const o=actx.create
 function ask(text,yes){return new Promise(r=>{$("dlgText").textContent=text;$("dlgYes").textContent=yes||"Evet";$("dlg").hidden=false;const done=v=>{$("dlg").hidden=true;r(v);};$("dlgYes").onclick=()=>done(true);$("dlgNo").onclick=()=>done(false);});}
 
 /* ---------- operations + list ---------- */
+let topMode=false,prevOp="saya-giris";
 function renderOps(){
   const cnt={};S.items.forEach(i=>cnt[i.op]=(cnt[i.op]||0)+1);
+  if(topMode){$("ops").innerHTML=`<span class="lab">Topluca</span><button class="topc" data-op="topluca-cikis" aria-pressed="true">Çıkış</button><span></span><button class="topc back" data-back="1">Normal okumaya dön</button>`;$("pOp").textContent=opName(S.op);return;}
   $("ops").innerHTML=STAGES.map(([s,sl])=>`<span class="lab">${sl}</span>`+DIRS.map(([d,dl])=>{const op=s+"-"+d;return `<button data-op="${op}" aria-pressed="${S.op===op}">${dl[0].toUpperCase()+dl.slice(1)}${cnt[op]?`<span class="cnt">${cnt[op]}</span>`:""}</button>`;}).join("")).join("")
     +`<span class="lab">Topluca</span><button class="topc" data-op="topluca-cikis" aria-pressed="${S.op==="topluca-cikis"}">Çıkış (üç bölüm birden)</button>`;
   $("pOp").textContent=opName(S.op);
 }
-$("ops").addEventListener("click",e=>{const b=e.target.closest("button[data-op]");if(!b)return;S.op=b.dataset.op;persist();renderOps();});
+$("ops").addEventListener("click",e=>{if(e.target.closest("button[data-back]")){topMode=false;S.op=prevOp;persist();renderOps();return;}const b=e.target.closest("button[data-op]");if(!b)return;S.op=b.dataset.op;persist();renderOps();});
 const insideSet=()=>new Set(visIn().map(v=>String(v.bolum||"").toLowerCase()+"-"+v.no));
 function domPrefix(){const c={};let n=0;S.items.map(x=>x.no).concat(inside.list.map(x=>String(x.no))).forEach(no=>{if(no.length>=4){const p=no.slice(0,2);c[p]=(c[p]||0)+1;n++;}});let best="",bc=0;for(const p in c)if(c[p]>bc){bc=c[p];best=p;}return bc>=3&&bc/n>=.7?best:"";}
 function noteFor(it){const[s,d]=it.op.split("-");const dp=domPrefix();if(dp&&it.src!=="elle"&&!it.no.startsWith(dp))return"Diğerlerine benzemiyor, fişle karşılaştır";if(!inside.at)return"";const set=insideSet();
   if(d==="giris"&&set.has(s+"-"+it.no))return"Bu fiş zaten içeride görünüyor";
-  if(d==="cikis"&&!set.has(s+"-"+it.no)&&!S.items.some(x=>x.op===s+"-giris"&&x.no===it.no))return"Girişi kayıtlı görünmüyor";return"";}
+  if(d==="cikis"&&!set.has(s+"-"+it.no)&&!S.items.some(x=>x.op===s+"-giris"&&x.no===it.no)&&!((GL[s+"|"+it.no]||{}).g))return"Girişi kayıtlı görünmüyor";return"";}
 function renderList(){
   const L=S.items.slice().reverse();
   $("list").innerHTML=L.length?L.map(it=>{const n=noteFor(it);const on=sel.has(it.id);return `<div class="row${it.id===newId?" new":""}${on?" sel":""}"><input type="checkbox" class="ck" data-s="${esc(it.id)}" ${on?"checked":""} aria-label="${esc(it.no)} seç"><div><div class="no">${esc(it.no)}</div><div class="meta">${esc(opName(it.op))} · ${fmtT(it.ts)}${it.src==="elle"?" · elle":""}</div>${n?`<div class="note">${esc(n)}</div>`:""}</div><button data-x="${esc(it.id)}">Sil</button></div>`;}).join(""):`<div class="empty">Bu oturumda henüz fiş yok.</div>`;
@@ -333,14 +338,17 @@ $("waSend").onclick=()=>{const L=S.items.filter(i=>sel.has(i.id)).sort((a,b)=>a.
   try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{});}catch(e){}
   const u="https://wa.me/?text="+encodeURIComponent(txt);const w=window.open(u,"_blank");if(!w)location.href=u;};
 $("list").addEventListener("click",e=>{const x=e.target.closest("button[data-x]");if(!x)return;S.items=S.items.filter(i=>i.id!==x.dataset.x);persist();renderList();});
-const isDup=(no,op)=>op==="topluca-cikis"?STAGES.every(([b])=>S.items.some(i=>i.op===b+"-cikis"&&i.no===no)):S.items.some(i=>i.op===op&&i.no===no);
+const isDup=(no,op)=>op==="topluca-cikis"?STAGES.every(([b])=>S.items.some(i=>i.op===b+"-cikis"&&i.no===no)||cikis(b,no)):S.items.some(i=>i.op===op&&i.no===no);
 function addNo(no,src){
-  if(isDup(no,S.op)){return false;}
+  if(isDup(no,S.op)){if(S.op==="topluca-cikis")toast(`${no}: topluca çıkışı zaten yapılmış`);return false;}
   /* Topluca çıkış: yalnız Tamamlananlar'daki numara için üç bölümün çıkışı birden eklenir */
-  if(S.op==="topluca-cikis"){if(EM.j[no]!=="g"){toast(`${no} Tamamlananlar'da değil, topluca çıkış yapılmadı`);return false;}
+  if(S.op==="topluca-cikis"){
+    /* Topluca çıkış: numara yoksa da üç bölümde girmiş ve çıkmış sayılır, Tamamlananlar'a eklenir. Tabloya yalnız çıkış yazılır. */
+    const today=dnum(fmtD(Date.now()));let gch=false;STAGES.forEach(([b])=>{const o=GL[b+"|"+no]=GL[b+"|"+no]||{};if(!o.g){o.g=today;gch=true;}});if(gch)ls.set(GKEY,GL);
+    if(EM.j[no]!=="g"){EM.j[no]="g";saveEM();}
     const ts=Date.now(),added=[];STAGES.forEach(([b,bl])=>{if(!S.items.some(i=>i.op===b+"-cikis"&&i.no===no)&&!cikis(b,no)){const it={id:uid(),no,op:b+"-cikis",ts,src};S.items.push(it);newId=it.id;added.push(bl);}});
-    if(!added.length){toast(`${no}: üç bölümün çıkışı zaten yapılmış`);return false;}
-    persist();renderList();$("pLast").innerHTML=`Son: <b>${esc(no)}</b>`;toast(`${no}: ${added.join(", ")} çıkışı eklendi`);return true;}
+    if(!added.length){toast(`${no}: topluca çıkışı zaten yapılmış`);return false;}
+    persist();renderList();$("pLast").innerHTML=`Son: <b>${esc(no)}</b>`;toast(`${no}: topluca çıkış eklendi`);return true;}
   const it={id:uid(),no,op:S.op,ts:Date.now(),src};S.items.push(it);newId=it.id;persist();
   {const[b,d]=S.op.split("-");if(d==="giris")unhide(b,no);}renderList();
   $("pLast").innerHTML=`Son: <b>${esc(no)}</b>`;return true;
@@ -693,12 +701,12 @@ function renderEs(){let L=matches();renderChart(L);L=sortEs(L);
   document.querySelectorAll("#esSeg button,#esOk button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===esView));
   document.querySelectorAll("#esSort button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===esSort));
   const okN=L.filter(([no])=>EM.j[no]==="g").length;$("esOk").querySelector(".okb").textContent=`Tamamlananlar (${okN})`;
-  $("esHint").textContent=esView==="ok"?"Ç: o bölümün çıkışı yapıldı. Üç bölümün çıkışını birden yapmak için Okut'ta \"Topluca çıkış\" seçip numarayı okut. Yanlışlıkla geldiyse sola kaydır.":esView==="all"?"Yeşil: numara o bölümde var. Ç: o bölümün çıkışı yapıldı. Üçü de yeşilse satırı sağa kaydır, en üstteki Tamamlananlar'a geçer. Sola kaydır: eksik.":"Bu bölümde olup başka bölümle eşleşenler. Çıkışı yapılan kendiliğinden yeşil olur. Elle: sağa kaydır yeşil, sola kaydır kırmızı.";
+  $("esHint").textContent=esView==="ok"?"Ç: o bölümün çıkışı yapıldı. \"Topluca çıkış okut\" ile okuttuğun fiş üç bölümden birden çıkmış sayılır, listede yoksa da eklenir. Yanlışlıkla geldiyse sola kaydır.":esView==="all"?"Yeşil: numara o bölümde var. Ç: o bölümün çıkışı yapıldı. Üçü de yeşilse satırı sağa kaydır, en üstteki Tamamlananlar'a geçer. Sola kaydır: eksik.":"Bu bölümde olup başka bölümle eşleşenler. Çıkışı yapılan kendiliğinden yeşil olur. Elle: sağa kaydır yeşil, sola kaydır kırmızı.";
   if(!L.length){const m=presence(),two=Object.keys(m).filter(no=>m[no].size===MATCH_MIN-1).sort();
     $("es").innerHTML=`<div class="empty">En az iki bölümde olan numara yok.</div>`;}
   else if(esView==="ok"){const O=L.filter(([no])=>EM.j[no]==="g");
-    $("es").innerHTML=O.length?withGroups(O,([no])=>{const all=STAGES.every(([b])=>cikis(b,no)),some=STAGES.filter(([b])=>cikis(b,no));
-      return `<div class="swp okl"><div class="sw one${all?" tc":""}" data-k="u:${esc(no)}"><span class="no">${esc(no)}</span>${all?`<span class="bigc">✓ Topluca çıkış</span>`:`<span class="minis">${STAGES.map(([b,bl])=>`<i class="mini${cikis(b,no)?" on":""}">${esc(bl)}${cikis(b,no)?" Ç":""}</i>`).join("")}</span>`}</div></div>`;}):`<div class="empty">Henüz tamamlanan fiş yok.</div>`;}
+    $("es").innerHTML=`<button class="pri scanTop" type="button" id="scanTop">Topluca çıkış okut</button>`+(O.length?withGroups(O,([no])=>{const all=STAGES.every(([b])=>cikis(b,no)),some=STAGES.filter(([b])=>cikis(b,no));
+      return `<div class="swp okl"><div class="sw one${all?" tc":""}" data-k="u:${esc(no)}"><span class="no">${esc(no)}</span>${all?`<span class="bigc">✓ Topluca çıkış</span>`:`<span class="minis">${STAGES.map(([b,bl])=>`<i class="mini${cikis(b,no)?" on":""}">${esc(bl)}${cikis(b,no)?" Ç":""}</i>`).join("")}</span>`}</div></div>`;}):`<div class="empty">Henüz tamamlanan fiş yok.</div>`);}
   else if(esView==="all"){const T=L.filter(([no])=>EM.j[no]!=="g");
     if(!T.length){$("es").innerHTML=`<div class="empty">Topluca'da bekleyen fiş yok, hepsi tamamlandı.</div>`;}else
     $("es").innerHTML=withGroups(T,([no])=>{const st=EM.j[no];
@@ -722,6 +730,7 @@ function setMark(k,v){const p=k.split(":");if(p[0]==="u"){if(v!=="r")return;dele
     if(mode===1&&Math.abs(dx)>=thr)setMark(r.dataset.k,dx>0?"g":"r");});
   box.addEventListener("pointercancel",reset);})();
 $("esSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;esView=b.dataset.v;renderEs();});
+$("es").addEventListener("click",e=>{if(!e.target.closest("#scanTop"))return;if(S.op!=="topluca-cikis")prevOp=S.op;topMode=true;S.op="topluca-cikis";persist();renderOps();tab("s");try{window.scrollTo(0,0);}catch(_){}if(!stream)$("camStart").click();});
 $("esOk").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;esView=esView==="ok"?"all":"ok";renderEs();});
 $("esSort").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;esSort=b.dataset.s;renderEs();});
 $("esClear").onclick=async()=>{if(await ask("Eşleşenlerdeki tüm yeşil ve kırmızı işaretleri sileyim mi? Fişler ve kayıtlar silinmez.")){EM={m:{},j:{}};saveEM();renderEs();}};
