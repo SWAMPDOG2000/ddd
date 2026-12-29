@@ -5,7 +5,7 @@ importScripts("ort/ort.wasm.min.js");
 const base=new URL("./",self.location).href;
 ort.env.wasm.wasmPaths=base+"ort/";ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;
 let sess=null,prevSmall=null;
-const MODEL="rec.onnx",MODEL_VER="fis-okuyucu-model-v1";
+const MODEL="rec.onnx",MODEL_VER="fis-deneme-model-v1";
 async function loadModel(){
   let buf=null;
   try{const c=await caches.open(MODEL_VER);let r=await c.match(base+MODEL);if(!r){r=await fetch(base+MODEL);if(!r.ok)throw new Error("model indirilemedi");await c.put(base+MODEL,r.clone());}buf=await r.arrayBuffer();}
