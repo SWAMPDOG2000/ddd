@@ -20,7 +20,7 @@ button.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc);fon
 button:disabled{opacity:.5}
 input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;width:100%}
 .tabs{display:flex;gap:6px;margin:0 0 10px}
-.tabs button{flex:1}
+.tabs button{flex:1;padding:0 6px;font-size:16px;line-height:1.15}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ops{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
 .ops .lab{font-weight:800;padding-right:4px}
@@ -125,6 +125,8 @@ button.chip{min-height:40px;background:var(--card);font-size:16px;padding:0 12px
 .okseg{grid-template-columns:1fr;margin:0 0 10px}
 .okseg .okb{min-height:52px;font-size:17px;font-weight:800;border:2px solid #1f9d4c;color:#1f9d4c}
 .cell{position:relative}
+.cell.g.cx2{background:#0b4a22;border-color:#0b4a22;color:#fff}
+.sw.one.g.cx2{background:#0b4a22;border-color:#0b4a22;color:#fff}.sw.one.g.cx2 .st,.sw.one.g.cx2 .oth{color:#fff}
 .cell .cx{position:absolute;top:-7px;right:-5px;width:20px;height:20px;border-radius:50%;background:#fff;color:#137a3a;border:2px solid #1f9d4c;font-style:normal;font-size:11px;font-weight:800;line-height:16px;text-align:center}
 .bigc{background:#1f9d4c;color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:16px}
 .sw.one.tc{border:2px solid #1f9d4c}
@@ -201,7 +203,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weig
 <div class="tabs" role="tablist">
   <button id="tabSes" role="tab" aria-selected="true">Okut</button>
   <button id="tabIn" role="tab" aria-selected="false">İçeride olanlar</button>
-  <button id="tabEs" role="tab" aria-selected="false">Eşleşenler</button>
+  <button id="tabEs" role="tab" aria-selected="false">Eşleşmeye uygun</button>
 </div>
 
 <section id="vSes">
@@ -710,7 +712,7 @@ function renderChart(L){const n=L.length,c={j:0,p:0,r:0,w:0};L.forEach(([no])=>c
   const pc=k=>n?(c[k]/n*100):0;
   const secs=STAGES.map(([b,bl])=>{let has=0,cx=0;L.forEach(([no])=>{if(secOn(b,no)==="g")has++;if(cikis(b,no))cx++;});
     return `<div class="sec"><span>${bl}</span><div class="bar"><i class="c-j" style="width:${n?has/n*100:0}%"></i></div><span class="num">${has}/${n}</span></div>`;}).join("");
-  $("esChart").innerHTML=`<div class="top"><div><div class="big">${c.j}<span class="cap"> / ${n}</span></div><div class="cap">tamamlandı</div></div><div class="cap" style="text-align:right">${n} eşleşen numara<br>en az iki bölümde var</div></div>
+  $("esChart").innerHTML=`<div class="top"><div><div class="big">${c.j}<span class="cap"> / ${n}</span></div><div class="cap">tamamlandı</div></div><div class="cap" style="text-align:right">${n} eşleşmeye uygun numara<br>en az iki bölümde var</div></div>
   <div class="stack" role="img" aria-label="${c.j} tamamlandı, ${c.p} üç bölümde hazır, ${c.w} bir bölüm eksik"><i class="c-j" style="width:${pc("j")}%"></i><i class="c-p" style="width:${pc("p")}%"></i></div>
   <div class="leg"><span style="--dot:var(--ok)">Tamamlandı <b>${c.j}</b></span><span style="--dot:#f5b400">Üçü hazır <b>${c.p}</b></span><span style="--dot:var(--line)">Bir bölüm eksik <b>${c.w}</b></span></div>
   <div class="secs">${secs}</div>`;}
@@ -718,7 +720,7 @@ function renderEs(){let L=matches();renderChart(L);L=sortEs(L);
   document.querySelectorAll("#esSeg button,#esOk button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===esView));
   document.querySelectorAll("#esSort button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===esSort));
   const okN=L.filter(([no])=>EM.j[no]==="g").length;$("esOk").querySelector(".okb").textContent=`Tamamlananlar (${okN})`;
-  $("esHint").textContent=esView==="ok"?"Ç: o bölümün çıkışı yapıldı. \"Topluca çıkış okut\" ile okuttuğun fiş üç bölümden birden çıkmış sayılır, listede yoksa da eklenir. Yanlışlıkla geldiyse sola kaydır.":esView==="all"?"Yeşil: numara o bölümde var. Ç: o bölümün çıkışı yapıldı. Her grupta üç bölümde olanlar üstte. Üçü de yeşilse satırı sağa kaydır, en üstteki Tamamlananlar'a geçer.":"Bu bölümde olup başka bölümle eşleşenler. Çıkışı yapılan kendiliğinden yeşil olur. Elle: sağa kaydır yeşil, sola kaydır kırmızı.";
+  $("esHint").textContent=esView==="ok"?"Ç: o bölümün çıkışı yapıldı. \"Topluca çıkış okut\" ile okuttuğun fiş üç bölümden birden çıkmış sayılır, listede yoksa da eklenir. Yanlışlıkla geldiyse sola kaydır.":esView==="all"?"Yeşil: numara o bölümde var. Koyu yeşil (Ç): o bölümün çıkışı yapıldı. Her grupta üç bölümde olanlar üstte. Üçü de yeşilse satırı sağa kaydır, en üstteki Tamamlananlar'a geçer.":"Bu bölümde olup başka bölümde de olanlar, yani eşleşmeye uygun olanlar. Çıkışı yapılan kendiliğinden yeşil olur. Elle: sağa kaydır yeşil, sola kaydır kırmızı.";
   if(!L.length){const m=presence(),two=Object.keys(m).filter(no=>m[no].size===MATCH_MIN-1).sort();
     $("es").innerHTML=`<div class="empty">En az iki bölümde olan numara yok.</div>`;}
   else if(esView==="ok"){const O=L.filter(([no])=>EM.j[no]==="g");
@@ -728,11 +730,11 @@ function renderEs(){let L=matches();renderChart(L);L=sortEs(L);
     if(!T.length){$("es").innerHTML=`<div class="empty">Topluca'da bekleyen fiş yok, hepsi tamamlandı.</div>`;}else
     $("es").innerHTML=withGroups(T,([no])=>{const st=EM.j[no];
       /* numara bir kez başta; yanında üç bölüm: alındıysa yeşil, alınmadıysa kırmızı */
-      return `<div class="swp all"><div class="sw tri${st==="g"?" j":""}" data-k="j:${esc(no)}"><div class="tno">${esc(no)}</div>${STAGES.map(([b,bl])=>{const v=secOn(b,no);return `<div class="cell${v&&st!=="g"?" "+v:""}">${esc(bl)}${cikis(b,no)?`<i class="cx" title="Çıkışı yapıldı">Ç</i>`:""}</div>`;}).join("")}${st==="g"?`<div class="jl">✓ Takım birleşti</div>`:""}</div></div>`;});}
+      return `<div class="swp all"><div class="sw tri${st==="g"?" j":""}" data-k="j:${esc(no)}"><div class="tno">${esc(no)}</div>${STAGES.map(([b,bl])=>{const v=secOn(b,no);return `<div class="cell${v&&st!=="g"?" "+v:""}${v==="g"&&cikis(b,no)?" cx2":""}">${esc(bl)}${cikis(b,no)?`<i class="cx" title="Çıkışı yapıldı">Ç</i>`:""}</div>`;}).join("")}${st==="g"?`<div class="jl">✓ Takım birleşti</div>`:""}</div></div>`;});}
   else{const b=esView;
     const B=L.filter(([no])=>(GL[b+"|"+no]||{}).g);
     $("es").innerHTML=B.length?withGroups(B,([no])=>{const v=rowOn(b,no),oth=STAGES.filter(([x])=>x!==b&&(GL[x+"|"+no]||{}).g).map(x=>x[1]).join(", ");
-      return `<div class="swp"><div class="sw one${v?" "+v:""}" data-k="m:${b}:${esc(no)}"><span class="no">${esc(no)}<small class="oth">${esc(oth)} ile eşleşti</small></span><span class="st">${cikis(b,no)?"Ç Çıkışı yapıldı":v==="g"?"✓ Alındı":v==="r"?"✗ Almadım":""}</span></div></div>`;}):`<div class="empty">Bu bölümde eşleşen numara yok.</div>`;}
+      return `<div class="swp"><div class="sw one${v?" "+v:""}${v==="g"&&cikis(b,no)?" cx2":""}" data-k="m:${b}:${esc(no)}"><span class="no">${esc(no)}<small class="oth">Ayrıca: ${esc(oth)}</small></span><span class="st">${cikis(b,no)?"Ç Çıkışı yapıldı":v==="g"?"✓ Alındı":v==="r"?"✗ Almadım":""}</span></div></div>`;}):`<div class="empty">Bu bölümde eşleşmeye uygun numara yok.</div>`;}
   $("esState").textContent=(inside.at?`İçeride listesi ${fmtD(inside.at)} ${fmtT(inside.at).slice(0,5)} tarihli. `:"")+"Bu oturumda okutulan girişler de dahil.";}
 function setMark(k,v){const p=k.split(":");if(p[0]==="u"){if(v!=="r")return;delete EM.j[p[1]];}else if(p[0]==="j"){if(v!=="g")return;/* Topluca'da sola kaydırma bir şey yapmaz */if(!allGreen(p[1])){toast("Üç bölümde de olunca (üçü yeşil) Tamamlananlar'a alınabilir");return;}EM.j[p[1]]=v;if(v==="g")toast(`${p[1]} en üstteki Tamamlananlar'a geçti`);}else EM.m[p[1]+":"+p[2]]=v;saveEM();try{navigator.vibrate&&navigator.vibrate(v==="g"?40:[40,40,40]);}catch(e){}renderEs();}
 /* kaydırma: yalnızca yatay hareket sayılır; dokunma ve dikey kaydırma bir şey değiştirmez */
@@ -750,7 +752,7 @@ $("esSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-v]
 $("es").addEventListener("click",e=>{if(!e.target.closest("#scanTop"))return;if(S.op!=="topluca-cikis")prevOp=S.op;topMode=true;S.op="topluca-cikis";persist();renderOps();tab("s");try{window.scrollTo(0,0);}catch(_){}if(!stream)$("camStart").click();});
 $("esOk").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;esView=esView==="ok"?"all":"ok";renderEs();});
 $("esSort").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;esSort=b.dataset.s;renderEs();});
-$("esClear").onclick=async()=>{if(await ask("Eşleşenlerdeki tüm yeşil ve kırmızı işaretleri sileyim mi? Fişler ve kayıtlar silinmez.")){EM={m:{},j:{}};saveEM();renderEs();}};
+$("esClear").onclick=async()=>{if(await ask("Eşleşmeye uygun ekranındaki tüm yeşil ve kırmızı işaretleri sileyim mi? Fişler ve kayıtlar silinmez.")){EM={m:{},j:{}};saveEM();renderEs();}};
 
 /* ---------- settings, tabs ---------- */
 function renderSettings(){$("digits").value=S.digits;$("apiState").textContent=api?"Bağlı":"Bağlı değil";$("apiDel").hidden=!api;}
