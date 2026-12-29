@@ -495,7 +495,7 @@ window.fetch=async()=>({json:async()=>({ok:true,icerde:L})});
 const v=(new URLSearchParams(location.search)).get("v")||"s";
 const P=new URLSearchParams(location.search);
 addEventListener("load",()=>{if(v==="s"){const cv=document.querySelector(".cam");document.getElementById("camOff").style.display="none";const vd=document.getElementById("vid");vd.style.background="linear-gradient(135deg,#d9d4c8,#b9b2a3)";
-  if(P.get("p"))document.getElementById("camSet").click();if(P.get("u"))document.getElementById("undo").click();if(P.get("r")){document.getElementById("rafNote").hidden=false;}return;}if(v==="ed"){document.getElementById("tabEs").click();document.querySelector('#esOk [data-v="ok"]').click();document.getElementById("edBtn").click();return;}if(v==="in"){document.getElementById("tabIn").click();setTimeout(()=>{const d=document.querySelectorAll(".dbox");d[d.length-1]&&(d[d.length-1].open=true);},200);return;}
+  if(P.get("p")){document.getElementById("torch").hidden=false;document.getElementById("zoomBar").hidden=false;document.getElementById("camSet").click();}if(P.get("u"))document.getElementById("undo").click();if(P.get("r")){document.getElementById("rafNote").hidden=false;}return;}if(v==="ed"){document.getElementById("tabEs").click();document.querySelector('#esOk [data-v="ok"]').click();document.getElementById("edBtn").click();return;}if(v==="in"){document.getElementById("tabIn").click();setTimeout(()=>{const d=document.querySelectorAll(".dbox");d[d.length-1]&&(d[d.length-1].open=true);},200);return;}
 document.getElementById("tabEs").click();if(v==="ok"||v==="out")document.querySelector(`#esOk [data-v="${v}"]`).click();});})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
