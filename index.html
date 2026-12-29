@@ -392,6 +392,38 @@ body.nobar .undobar{bottom:calc(16px + env(safe-area-inset-bottom))}
 .grp.dig{border-top:4px solid #fff;margin-top:18px;padding:6px 4px 2px;align-items:center;letter-spacing:0;text-transform:none}
 .grp.dig:first-child{margin-top:4px}
 .grp.dig span{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:40px;line-height:1;font-weight:800;color:#fff}
+
+/* ---- toplama listesi ve kalem işareti ---- */
+.grp.dig .gact{display:flex;gap:8px;align-items:center;margin-left:auto;margin-right:10px}
+.grp.dig .gact button{font-family:"Inter",system-ui,sans-serif;min-height:38px;padding:0 14px;border-radius:999px;font-size:15px;font-weight:800}
+.grp.dig .tpl{background:#fff;color:#111;border:0}
+.grp.dig .tpl::before,.cell .pc::before,.tsrow .pk::before{content:"";display:inline-block;width:15px;height:15px;margin-right:6px;vertical-align:-2px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 17.2V21h3.8L17.8 10l-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8z'/%3E%3C/svg%3E") no-repeat center/contain;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 17.2V21h3.8L17.8 10l-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8z'/%3E%3C/svg%3E") no-repeat center/contain}
+.grp.dig .tclr{background:transparent;color:#ff8a80;border:1.5px solid #ff453a}
+body:not(.edit) .grp.dig .tclr{display:none}
+.cell .pc{position:absolute;bottom:-7px;right:-5px;width:22px;height:22px;border-radius:50%;background:#fff;color:#111;border:2px solid #202327;font-style:normal;display:grid;place-items:center}
+.cell .pc::before{margin:0;width:12px;height:12px}
+.tsheet{position:fixed;inset:0;z-index:20;background:#121417;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(24px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+.tsheet[hidden]{display:none}
+body.sheet{overflow:hidden}
+.tshead{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:4px solid #fff;padding-bottom:10px}
+.tsdig{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:48px;font-weight:800;line-height:1;color:#fff}
+.tscap{font-size:15px;color:#a5abb3;font-weight:700;margin-top:2px}
+#tsClose{min-height:48px;padding:0 20px;border-radius:999px;font-size:17px;font-weight:800}
+.tssec{margin-top:12px}
+.tssec button{font-size:17px}
+.tssec button b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;margin-left:6px;opacity:.85}
+.tshint{font-size:14px;color:#a5abb3;margin:10px 2px}
+.tslist{display:grid;gap:10px}
+.tsrow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;width:100%;min-height:76px;padding:12px 16px;border-radius:20px;background:rgba(255,255,255,.065);border:1.5px solid rgba(255,255,255,.16);color:#fff;text-align:left;font:inherit}
+.tsrow .tn{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:30px;font-weight:800;line-height:1.1}
+.tsrow .pk{font-size:16px;font-weight:800;color:#8a9099;border:1.5px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;white-space:nowrap}
+.tsrow .pk::before{display:none}
+.tsrow .rest{grid-column:1/-1;font-size:14px;color:#a5abb3;font-weight:600}
+.tsrow .rest b{color:#fff}
+.tsrow.on{background:#0e4d2a;border-color:#34c759}
+.tsrow.on .pk{background:#fff;color:#111;border-color:#fff}
+.tsrow.on .pk::before{display:inline-block}
+.tsempty{padding:24px 8px;text-align:center;color:#a5abb3;font-weight:700}
 </style>
 </head>
 <body>
@@ -488,6 +520,12 @@ body.nobar .undobar{bottom:calc(16px + env(safe-area-inset-bottom))}
   <button class="pri" id="save">Kaydet</button>
   <button id="copy">Kopyala</button>
 </div></div>
+<div class="tsheet" id="tSheet" role="dialog" aria-modal="true" aria-labelledby="tsTitle" hidden>
+  <div class="tshead"><div><div class="tsdig" id="tsDig">0</div><div class="tscap" id="tsTitle">ile bitenleri topla</div></div><button type="button" id="tsClose">Kapat</button></div>
+  <div class="seg tssec" id="tsSec"></div>
+  <div class="tshint" id="tsHint"></div>
+  <div class="tslist" id="tsList"></div>
+</div>
 <div class="toast" id="toast" hidden></div>
 <div class="undobar" id="undoBar" role="status" hidden><span id="undoText"></span><button type="button" id="undoBtn">Geri al</button></div>
 <div class="dialog" id="dlg" hidden><div><p id="dlgText"></p><div class="b"><button id="dlgNo">Vazgeç</button><button class="pri" id="dlgYes">Evet</button></div></div></div>
@@ -929,6 +967,35 @@ $("inAllDel").onclick=()=>delEntries(filtered());
 const MATCH_MIN=2, EKEY="fis_live_esles_v1";
 let EM=Object.assign({m:{},j:{},rs:{},nb:{}},ls.get(EKEY,{}));if(!EM.rs)EM.rs={};if(!EM.nb)EM.nb={};let esView="all",esSort="son";
 const saveEM=()=>ls.set(EKEY,EM);
+/* Toplama listesi: bir son rakam ve bir bölüm için, o bölümden alınacak numaralar. Dokunulan bölüm kutusu kalemle işaretlenir.
+   Kalem yalnız telefonda tutulur, giriş/çıkış/kayıtları değiştirmez. Numara raflanınca kalemleri kalkar. */
+const TKEY="fis_live_kalem_v1";let TP=ls.get(TKEY,{});const saveTP=()=>ls.set(TKEY,TP);
+const AUTO_RAF=false;/* true olursa: numaranın alınacak bütün bölümleri kalemlenince kendiliğinden raflanır */
+const pen=(b,no)=>!!TP[b+":"+no];
+const TORDER=["salpa","mostra","saya"];
+let tsDig=null,tsSec="salpa";
+/* o bölümden alınacak mı: numara Eşleşmeye uygun'da bekliyor, o bölümde var, çıkışı yok, o bölüm rafta değil */
+const tWait=no=>EM.j[no]!=="g"&&!gone(no);
+const tTake=(b,no)=>(GL[b+"|"+no]||{}).g&&!cikis(b,no)&&!rafSec(b,no);
+function tList(d,b){return matches().map(x=>x[0]).filter(no=>lastD(no)===d&&tWait(no)&&tTake(b,no)).sort((x,y)=>Number(x)-Number(y));}
+function openTopla(d){tsDig=d;const c=TORDER.find(b=>tList(d,b).length);tsSec=c||"salpa";$("tSheet").hidden=false;document.body.classList.add("sheet");renderTopla();$("tSheet").scrollTop=0;}
+function closeTopla(){$("tSheet").hidden=true;document.body.classList.remove("sheet");tsDig=null;renderEs();}
+function renderTopla(){GC=new Map();try{const d=tsDig;$("tsDig").textContent=d;$("tsTitle").textContent=`ile biten numaraları topla`;
+  $("tsSec").innerHTML=TORDER.map(b=>{const L=tList(d,b),n=L.filter(no=>pen(b,no)).length,bl=STAGES.find(x=>x[0]===b)[1];return `<button type="button" data-b="${b}" aria-pressed="${b===tsSec}">${bl}<b>${n}/${L.length}</b></button>`;}).join("");
+  const bl=STAGES.find(x=>x[0]===tsSec)[1],L=tList(d,tsSec);
+  $("tsHint").textContent=L.length?`${bl} bölümünden aldığın numaraya dokun, kalemle işaretlenir. Yanlışsa tekrar dokun. Raflamak yine Eşleşmeye uygun'da sağa kaydırmakla olur.`:"";
+  $("tsList").innerHTML=L.length?L.map(no=>{const on=pen(tsSec,no);
+    const rest=STAGES.filter(([b])=>b!==tsSec).map(([b,bl2])=>{const o=GL[b+"|"+no]||{};if(!o.g)return"";if(cikis(b,no))return`${bl2} çıkışı yapıldı`;if(rafSec(b,no))return`${bl2} rafta`;return pen(b,no)?`${bl2} alındı`:`<b>${bl2} alınacak</b>`;}).filter(Boolean).join(" · ");
+    return `<button type="button" class="tsrow${on?" on":""}" data-no="${esc(no)}" aria-pressed="${on}"><span class="tn">${esc(no)}</span><span class="pk">${on?"Aldım":"Alınacak"}</span><span class="rest">${rest||"Başka bölüm yok"}</span></button>`;}).join(""):`<div class="tsempty">${bl} bölümünden ${d} ile biten alınacak numara yok.</div>`;}finally{GC=null;}}
+$("tsClose").onclick=closeTopla;
+$("tsSec").addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(!b)return;tsSec=b.dataset.b;renderTopla();$("tSheet").scrollTop=0;});
+$("tsList").addEventListener("click",e=>{const r=e.target.closest(".tsrow");if(!r)return;const no=r.dataset.no,k=tsSec+":"+no;
+  if(TP[k])delete TP[k];else{TP[k]=Date.now();snd("raf");}vib(30);saveTP();
+  if(AUTO_RAF&&TP[k]){GC=new Map();try{const need=STAGES.filter(([b])=>tTake(b,no));if(need.length&&need.every(([b])=>pen(b,no))&&!rafWhy(no))setMark("j:"+no,"g");}finally{GC=null;}}
+  renderTopla();});
+/* bir son rakamın bütün kalemleri (Düzenle açıkken), Geri al ile */
+function clearPens(d){const old={};for(const k in TP){if(lastD(k.split(":")[1])===d){old[k]=TP[k];delete TP[k];}}const n=Object.keys(old).length;if(!n){toast(`${d} ile bitenlerde kalem işareti yok`);return;}
+  saveTP();renderEs();deleted(`${d} ile bitenlerin ${n} kalem işareti silindi`,()=>{Object.assign(TP,old);saveTP();renderEs();});}
 let esDt={};/* numara -> bölüm -> giriş tarihi (yyyymmdd) */
 /* Geçmiş (telefonda kalıcı): "bölüm|no" -> {g: giriş tarihi, c: çıkış tarihi}. Kaynaklar: İçeride listesi, bu telefonda okutulanlar,
    tablo kodu yenilendiyse tablodaki tüm kayıtlar. Çıkışı yapılan numara Eşleşenler'de kalır, o bölümün kutusu yeşil olur. */
@@ -974,7 +1041,7 @@ function kindRank(x){const i=KINDS.findIndex(k=>k[0]===kindKey(x));return i<0?KI
 const grpKey=no=>esSort==="tarih"?dtxt(sortDate(no)):lastD(no);
 function withGroups(L,row){let prev=null,out="";const cnt={};L.forEach(([no])=>{const k=grpKey(no);cnt[k]=(cnt[k]||0)+1;});
   const sub=esView==="all"||STAGES.some(y=>y[0]===esView);let pk=null;
-  L.forEach(x=>{const k=grpKey(x[0]);if(k!==prev){out+=`<div class="grp${esSort==="tarih"?"":" dig"}"><span>${esc(k)}</span><b>${cnt[k]}</b></div>`;prev=k;pk=null;}
+  L.forEach(x=>{const k=grpKey(x[0]);if(k!==prev){out+=`<div class="grp${esSort==="tarih"?"":" dig"}"><span>${esc(k)}</span>${esView==="all"&&esSort!=="tarih"?`<span class="gact"><button type="button" class="tclr" data-tclr="${k}">Kalemleri sil</button><button type="button" class="tpl" data-tpl="${k}">Topla</button></span>`:""}<b>${cnt[k]}</b></div>`;prev=k;pk=null;}
     if(sub){const r=kindRank(x),lab=(KINDS[r]||[0,"Diğer"])[1];if(r!==pk){out+=`<div class="kind">${esc(lab)}</div>`;pk=r;}}out+=row(x);});return out;}
 function matches(){const m=presence();return Object.keys(m).filter(no=>m[no].size>=MATCH_MIN).sort((x,y)=>Number(x)-Number(y)||x.localeCompare(y)).map(no=>[no,m[no]]);}
 const mk=(b,no)=>EM.m[b+":"+no]||"";
@@ -1028,7 +1095,7 @@ function renderEs0(){let L=matches();rafReturn();renderChart(L);L=sortEs(L);
     if(!T.length){$("es").innerHTML=`<div class="empty">Topluca'da bekleyen fiş yok, hepsi tamamlandı.</div>`;}else
     $("es").innerHTML=withGroups(T,([no])=>{const st=EM.j[no];
       /* numara bir kez başta; yanında üç bölüm: alındıysa yeşil, alınmadıysa kırmızı */
-      return `<div class="swp all"><div class="sw tri${st==="g"?" j":""}" data-k="j:${esc(no)}"><div class="tno">${esc(no)}</div>${STAGES.map(([b,bl])=>{const v=secOn(b,no);return `<div class="cell${v&&st!=="g"?" "+v:""}${v==="g"&&cikis(b,no)?" cx2":""}">${esc(bl)}${rafSec(b,no)?`<i class="rf" title="Rafta">R</i>`:""}${cikis(b,no)?`<i class="cx" title="Çıkışı yapıldı">Ç</i>`:""}</div>`;}).join("")}${st==="g"?`<div class="jl">✓ Takım birleşti</div>`:rafWhy(no)?`<div class="why">${esc(rafWhy(no))}</div>`:""}</div></div>`;});}
+      return `<div class="swp all"><div class="sw tri${st==="g"?" j":""}" data-k="j:${esc(no)}"><div class="tno">${esc(no)}</div>${STAGES.map(([b,bl])=>{const v=secOn(b,no);return `<div class="cell${v&&st!=="g"?" "+v:""}${v==="g"&&cikis(b,no)?" cx2":""}">${esc(bl)}${rafSec(b,no)?`<i class="rf" title="Rafta">R</i>`:""}${cikis(b,no)?`<i class="cx" title="Çıkışı yapıldı">Ç</i>`:""}${st!=="g"&&pen(b,no)?`<i class="pc" title="Toplama listesinde aldım dedin"></i>`:""}</div>`;}).join("")}${st==="g"?`<div class="jl">✓ Takım birleşti</div>`:rafWhy(no)?`<div class="why">${esc(rafWhy(no))}</div>`:""}</div></div>`;});}
   else{const b=esView;
     const B=L.filter(([no])=>(GL[b+"|"+no]||{}).g);
     $("es").innerHTML=B.length?withGroups(B,([no])=>{const v=rowOn(b,no),oth=STAGES.filter(([x])=>x!==b&&(GL[x+"|"+no]||{}).g).map(x=>x[1]).join(", ");
@@ -1036,7 +1103,8 @@ function renderEs0(){let L=matches();rafReturn();renderChart(L);L=sortEs(L);
   $("esState").textContent=(inside.at?`İçeride listesi ${fmtD(inside.at)} ${fmtT(inside.at).slice(0,5)} tarihli. `:"")+"Bu oturumda okutulan girişler de dahil.";}
 /* işareti hemen kaydeder (telefon kapansa da kalır); "leave" satır bu görünümden çıkar, "stay" satır yerinde kalır, false değişiklik yok */
 function setMark(k,v){const p=k.split(":");if(p[0]==="b"){if(v!=="r"||!EDIT)return false;EM.nb[p[1]]=true;toast(`${p[1]} geri alındı: ${EM.j[p[1]]==="g"?"Raflananlar":"Eşleşmeye uygun"}'a döndü`);}else if(p[0]==="u"){if(v!=="r"||!EDIT)return false;const no=p[1],oj=EM.j[no],ors=EM.rs[no];delete EM.j[no];delete EM.rs[no];
-    setTimeout(()=>deleted(`${no} Raflananlar'dan kaldırıldı`,()=>{if(oj!==undefined)EM.j[no]=oj;if(ors!==undefined)EM.rs[no]=ors;saveEM();renderEs();}),0);}else if(p[0]==="j"){if(v!=="g")return false;/* Topluca'da sola kaydırma bir şey yapmaz */const why=rafWhy(p[1]);if(why){toast(`${p[1]}: ${why}`);return false;}EM.j[p[1]]=v;EM.rs[p[1]]=STAGES.filter(([b])=>secOn(b,p[1])==="g").map(x=>x[0]);snd("raf");toast(`${p[1]} raflandı: Raflananlar'da ${fullSet(p[1])?"Tamamlananlar":"Tamamlanmayanlar"}`);}else EM.m[p[1]+":"+p[2]]=v;saveEM();try{navigator.vibrate&&navigator.vibrate(v==="g"?40:[40,40,40]);}catch(e){}return p[0]==="m"?"stay":"leave";}
+    setTimeout(()=>deleted(`${no} Raflananlar'dan kaldırıldı`,()=>{if(oj!==undefined)EM.j[no]=oj;if(ors!==undefined)EM.rs[no]=ors;saveEM();renderEs();}),0);}else if(p[0]==="j"){if(v!=="g")return false;/* Topluca'da sola kaydırma bir şey yapmaz */const why=rafWhy(p[1]);if(why){toast(`${p[1]}: ${why}`);return false;}EM.j[p[1]]=v;EM.rs[p[1]]=STAGES.filter(([b])=>secOn(b,p[1])==="g").map(x=>x[0]);snd("raf");
+    {let ch=false;STAGES.forEach(([b])=>{if(TP[b+":"+p[1]]){delete TP[b+":"+p[1]];ch=true;}});if(ch)saveTP();}toast(`${p[1]} raflandı: Raflananlar'da ${fullSet(p[1])?"Tamamlananlar":"Tamamlanmayanlar"}`);}else EM.m[p[1]+":"+p[2]]=v;saveEM();try{navigator.vibrate&&navigator.vibrate(v==="g"?40:[40,40,40]);}catch(e){}return p[0]==="m"?"stay":"leave";}
 /* satır yumuşakça çıkar, altındakiler boşluğu kapatır; sonra yalnız sayılar güncellenir */
 function rowLeave(r,dir){const w=r.parentElement;r.style.transition="transform .16s ease-out,opacity .16s";r.style.transform=`translateX(${dir>0?110:-110}%)`;r.style.opacity="0";
   setTimeout(()=>{const h=w.offsetHeight;w.style.height=h+"px";w.style.transition="height .16s ease-out,margin .16s";requestAnimationFrame(()=>{w.style.height="0px";w.style.marginTop="-6px";});
@@ -1055,7 +1123,9 @@ function rowLeave(r,dir){const w=r.parentElement;r.style.transition="transform .
 $("esSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;esView=b.dataset.v;renderEs();});
 $("es").addEventListener("click",e=>{if(!e.target.closest("#scanTop"))return;if(S.op!=="topluca-cikis")prevOp=S.op;topMode=true;S.op="topluca-cikis";persist();renderOps();tab("s");try{window.scrollTo(0,0);}catch(_){}if(!stream)$("camStart").click();});
 $("esOk").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;esView=esView===b.dataset.v?"all":b.dataset.v;renderEs();});
-$("es").addEventListener("click",e=>{const b=e.target.closest("#esSub button[data-r]");if(!b)return;rafSub=b.dataset.r;renderEs();});
+$("es").addEventListener("click",e=>{const t=e.target.closest("button[data-tpl]");if(t){openTopla(Number(t.dataset.tpl));return;}
+  const c=e.target.closest("button[data-tclr]");if(c){if(EDIT)clearPens(Number(c.dataset.tclr));return;}
+  const b=e.target.closest("#esSub button[data-r]");if(!b)return;rafSub=b.dataset.r;renderEs();});
 $("esSort").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;esSort=b.dataset.s;renderEs();});
 $("esClear").onclick=async()=>{const nR=Object.keys(EM.j).filter(no=>EM.j[no]==="g").length;if(await ask(`Tüm işaretleri sileyim mi? Elle konan yeşil ve kırmızı işaretler, Raflananlar listesi (${nR} fiş rafta) ve R raf işaretleri silinir, hemen ardından birkaç saniye Geri al çıkar. Fişler ve tablodaki kayıtlar silinmez.`,"Hepsini sil")){const old=JSON.parse(JSON.stringify(EM));EM={m:{},j:{},rs:{},nb:{}};saveEM();renderEs();
   deleted("Tüm işaretler silindi",()=>{EM=Object.assign({m:{},j:{},rs:{},nb:{}},old);saveEM();renderEs();});}};
@@ -1067,7 +1137,7 @@ $("apiDel").onclick=async()=>{if(await ask("Kayıt bağlantısını bu telefonda
 let EDIT=false;
 function setEdit(v){EDIT=!!v;document.body.classList.toggle("edit",EDIT);$("edBar").hidden=!EDIT;$("edBtn").hidden=EDIT;if(!EDIT)isel.clear();renderInside();if(!$("vEs").hidden)renderEs();}
 $("edBtn").onclick=()=>setEdit(true);$("edDone").onclick=()=>setEdit(false);
-function tab(t){if(EDIT)setEdit(false);$("tabSes").setAttribute("aria-selected",t==="s");$("tabIn").setAttribute("aria-selected",t==="i");$("tabEs").setAttribute("aria-selected",t==="e");$("vSes").hidden=t!=="s";$("vIn").hidden=t!=="i";$("vEs").hidden=t!=="e";$("savebar").hidden=t!=="s";document.body.classList.toggle("nobar",t!=="s");if(t==="i")loadInside();if(t==="e"){renderEs();loadKayit();}}
+function tab(t){if(EDIT)setEdit(false);if(!$("tSheet").hidden){$("tSheet").hidden=true;document.body.classList.remove("sheet");tsDig=null;}$("tabSes").setAttribute("aria-selected",t==="s");$("tabIn").setAttribute("aria-selected",t==="i");$("tabEs").setAttribute("aria-selected",t==="e");$("vSes").hidden=t!=="s";$("vIn").hidden=t!=="i";$("vEs").hidden=t!=="e";$("savebar").hidden=t!=="s";document.body.classList.toggle("nobar",t!=="s");if(t==="i")loadInside();if(t==="e"){renderEs();loadKayit();}}
 $("tabSes").onclick=()=>tab("s");$("tabIn").onclick=()=>tab("i");$("tabEs").onclick=()=>tab("e");
 
 renderOps();renderList();renderSettings();renderInside();
