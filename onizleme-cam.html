@@ -237,7 +237,7 @@ select option{background:#1d2024;color:var(--ink)}
 .hrow h1{margin:4px 0}
 .edb{border-radius:var(--r-pill);background:var(--card);border:1px solid var(--edge2);padding:0 16px;min-height:42px;font-size:15px}
 /* simgeler */
-#edBtn::before,#pause::before,#torch::before,#lockF::before,#undo::before,#save::before,#copy::before,#q+*{content:""}
+#edBtn::before,#pause::before,#torch::before,#lockF::before,#undo::before,#save::before,#copy::before{content:""}
 #edBtn::before,#pause::before,#torch::before,#lockF::before,#undo::before,#save::before,#copy::before{display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;background:currentColor;-webkit-mask:var(--ic) no-repeat center/contain;mask:var(--ic) no-repeat center/contain}
 #edBtn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z'/%3E%3C/svg%3E")}
 #pause{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 14H8V8h2zm6 0h-2V8h2z'/%3E%3C/svg%3E")}
@@ -269,6 +269,8 @@ select option{background:#1d2024;color:var(--ink)}
 .frame.hit{border-color:#30d158}.frame.unsure{border-color:#ffd60a}
 .camoff button.pri{background:#fff;color:#121417;border-color:#fff}
 .cambar button{min-height:50px;background:var(--card);border-color:var(--edge)}
+.cambar button{flex:1 1 28%}
+#undo{flex-basis:100%}
 .cambar button[aria-pressed=true],.zoom .zl[aria-pressed=true]{background:rgba(255,255,255,.17);border-color:var(--edge2);color:#fff}
 .zoom button{background:var(--card);border-color:var(--edge)}
 .manual button{background:rgba(255,255,255,.17)}
@@ -352,7 +354,7 @@ button.chip{background:var(--card2);border:1px solid var(--edge2);border-radius:
 </head>
 <body>
 <main>
-<div class="hrow"><h1>Fiş okuyucu</h1><button id="edBtn" type="button" class="edb">✎ Düzenle</button></div>
+<div class="hrow"><h1>Fiş okuyucu</h1><button id="edBtn" type="button" class="edb">Düzenle</button></div>
 <div class="tabs" role="tablist">
   <button id="tabSes" role="tab" aria-selected="true">Okut</button>
   <button id="tabIn" role="tab" aria-selected="false">İçeride olanlar</button>
