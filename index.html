@@ -776,7 +776,7 @@ $("es").addEventListener("click",e=>{if(!e.target.closest("#scanTop"))return;if(
 $("esOk").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;esView=esView==="ok"?"all":"ok";renderEs();});
 $("es").addEventListener("click",e=>{const b=e.target.closest("#esSub button[data-r]");if(!b)return;rafSub=b.dataset.r;renderEs();});
 $("esSort").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;esSort=b.dataset.s;renderEs();});
-$("esClear").onclick=async()=>{if(await ask("Eşleşmeye uygun ekranındaki tüm yeşil ve kırmızı işaretleri sileyim mi? Fişler ve kayıtlar silinmez.")){EM={m:{},j:{}};saveEM();renderEs();}};
+$("esClear").onclick=async()=>{const nR=Object.keys(EM.j).filter(no=>EM.j[no]==="g").length;if(await ask(`Tüm işaretleri sileyim mi? Elle konan yeşil ve kırmızı işaretler, Raflananlar listesi (${nR} fiş rafta) ve R raf işaretleri silinir, geri getirilemez. Fişler ve tablodaki kayıtlar silinmez.`,"Hepsini sil")){EM={m:{},j:{},rs:{}};saveEM();renderEs();}};
 
 /* ---------- settings, tabs ---------- */
 function renderSettings(){$("digits").value=S.digits;$("apiState").textContent=api?"Bağlı":"Bağlı değil";$("apiDel").hidden=!api;}
