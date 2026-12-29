@@ -107,6 +107,8 @@ button.chip{min-height:40px;background:var(--card);font-size:16px;padding:0 12px
 .sec .num{font-family:"Geist Mono",monospace;text-align:right}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 6px}
 .seg button{padding:0 4px}
+.seg .okb{grid-column:1/-1}
+.seg .okb[aria-pressed=true]{background:#1f9d4c;border-color:#1f9d4c;color:#fff}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .hint{font-size:13px;color:var(--mut);margin-bottom:8px}
 .esl{display:grid;gap:6px}
@@ -115,7 +117,8 @@ button.chip{min-height:40px;background:var(--card);font-size:16px;padding:0 12px
 .swp::before,.swp::after{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-weight:700;color:#fff;padding:0 16px;opacity:0}
 .swp::before{content:"✓ Aldım";left:0;right:0;background:#1f9d4c}
 .swp::after{content:"✗ Almadım";left:0;right:0;justify-content:flex-end;background:#d23a2c}
-.swp.all::before{content:"✓ Birleştir"}.swp.all::after{content:"✗ Eksik"}
+.swp.all::before{content:"✓ Onayla"}.swp.all::after{content:"✗ Eksik"}
+.swp.okl::before{content:""}.swp.okl::after{content:"↩ Topluca'ya geri"}
 .swp[data-dir=r]::before,.swp[data-dir=l]::after{opacity:1}
 .sw{position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .18s}
 .sw.drag{transition:none}
@@ -239,7 +242,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weig
 
 <section id="vEs" hidden>
   <div class="eschart" id="esChart"></div>
-  <div class="seg" id="esSeg"><button data-v="all" aria-pressed="true">Topluca</button><button data-v="saya" aria-pressed="false">Saya</button><button data-v="salpa" aria-pressed="false">Salpa</button><button data-v="mostra" aria-pressed="false">Mostra</button></div>
+  <div class="seg" id="esSeg"><button data-v="all" aria-pressed="true">Topluca</button><button data-v="saya" aria-pressed="false">Saya</button><button data-v="salpa" aria-pressed="false">Salpa</button><button data-v="mostra" aria-pressed="false">Mostra</button><button data-v="ok" aria-pressed="false" class="okb">Topluca onaylanan</button></div>
   <div class="sortrow"><span>Sırala:</span><div class="seg2" id="esSort"><button data-s="son" aria-pressed="true">Son rakam</button><button data-s="tarih" aria-pressed="false">Tarih</button></div></div>
   <div class="hint" id="esHint"></div>
   <div class="esl" id="es"></div>
@@ -652,17 +655,21 @@ function renderChart(L){const n=L.length,c={j:0,p:0,r:0,w:0};L.forEach(([no])=>c
 function renderEs(){let L=matches();renderChart(L);L=sortEs(L);
   document.querySelectorAll("#esSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===esView));
   document.querySelectorAll("#esSort button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===esSort));
-  $("esHint").textContent=esView==="all"?"Satırı sağa kaydır: takım birleşti. Sola kaydır: eksik. Dokunmak bir şey değiştirmez.":"Sağa kaydır: aldım (yeşil). Sola kaydır: almadım (kırmızı). Dokunmak bir şey değiştirmez.";
+  const okN=L.filter(([no])=>EM.j[no]==="g").length;$("esSeg").querySelector(".okb").textContent=`Topluca onaylanan (${okN})`;
+  $("esHint").textContent=esView==="ok"?"Yanlışlıkla geldiyse sola kaydır, Topluca'ya geri döner.":esView==="all"?"Satırı sağa kaydır: onaylanır ve Topluca onaylanan'a geçer. Sola kaydır: eksik. Dokunmak bir şey değiştirmez.":"Sağa kaydır: aldım (yeşil). Sola kaydır: almadım (kırmızı). Dokunmak bir şey değiştirmez.";
   if(!L.length){const m=presence(),two=Object.keys(m).filter(no=>m[no].size===MATCH_MIN-1).sort();
     $("es").innerHTML=`<div class="empty">Üç bölümde birden olan numara yok.${two.length?` İki bölümde olan ${two.length} numara var: ${two.slice(0,6).map(no=>esc(no)+" ("+STAGES.filter(x=>m[no].has(x[0])).map(x=>x[1]).join(", ")+")").join(", ")}${two.length>6?"…":""}`:""}</div>`;}
-  else if(esView==="all"){
-    $("es").innerHTML=withGroups(L,([no])=>{const st=EM.j[no];
+  else if(esView==="ok"){const O=L.filter(([no])=>EM.j[no]==="g");
+    $("es").innerHTML=O.length?withGroups(O,([no])=>`<div class="swp okl"><div class="sw one" data-k="u:${esc(no)}"><span class="no">${esc(no)}</span></div></div>`):`<div class="empty">Henüz topluca onaylanan fiş yok.</div>`;}
+  else if(esView==="all"){const T=L.filter(([no])=>EM.j[no]!=="g");
+    if(!T.length){$("es").innerHTML=`<div class="empty">Topluca'da bekleyen fiş yok, hepsi onaylandı.</div>`;}else
+    $("es").innerHTML=withGroups(T,([no])=>{const st=EM.j[no];
       /* numara bir kez başta; yanında üç bölüm: alındıysa yeşil, alınmadıysa kırmızı */
       return `<div class="swp all"><div class="sw tri${st==="g"?" j":st==="r"?" x":""}" data-k="j:${esc(no)}"><div class="tno">${esc(no)}</div>${STAGES.map(([b,bl])=>{const v=mk(b,no);return `<div class="cell${v&&st!=="g"?" "+v:""}">${v==="g"||st==="g"?"✓ ":v==="r"?"✗ ":""}${esc(bl)}</div>`;}).join("")}${st==="g"?`<div class="jl">✓ Takım birleşti</div>`:st==="r"?`<div class="jl">✗ Eksik</div>`:""}</div></div>`;});}
   else{const b=esView;
     $("es").innerHTML=withGroups(L,([no])=>{const v=mk(b,no);return `<div class="swp"><div class="sw one${v?" "+v:""}" data-k="m:${b}:${esc(no)}"><span class="no">${esc(no)}</span><span class="st">${v==="g"?"✓ Aldım":v==="r"?"✗ Almadım":""}</span></div></div>`;});}
   $("esState").textContent=(inside.at?`İçeride listesi ${fmtD(inside.at)} ${fmtT(inside.at).slice(0,5)} tarihli. `:"")+"Bu oturumda okutulan girişler de dahil.";}
-function setMark(k,v){const p=k.split(":");if(p[0]==="j")EM.j[p[1]]=v;else EM.m[p[1]+":"+p[2]]=v;saveEM();try{navigator.vibrate&&navigator.vibrate(v==="g"?40:[40,40,40]);}catch(e){}renderEs();}
+function setMark(k,v){const p=k.split(":");if(p[0]==="u"){if(v!=="r")return;delete EM.j[p[1]];}else if(p[0]==="j"){EM.j[p[1]]=v;if(v==="g")toast(`${p[1]} Topluca onaylanan'a geçti`);}else EM.m[p[1]+":"+p[2]]=v;saveEM();try{navigator.vibrate&&navigator.vibrate(v==="g"?40:[40,40,40]);}catch(e){}renderEs();}
 /* kaydırma: yalnızca yatay hareket sayılır; dokunma ve dikey kaydırma bir şey değiştirmez */
 (function(){let st=null;const box=$("es");
   const reset=()=>{if(st){st.r.classList.remove("drag");st.r.style.transform="";delete st.r.parentElement.dataset.dir;}st=null;};
