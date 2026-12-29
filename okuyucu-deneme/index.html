@@ -111,7 +111,12 @@ async function initTess(){try{tess=await Tesseract.createWorker("eng",1,{langPat
 if(window.Tesseract)initTess();
 function status(){$("load").textContent=(wReady?"Motor 1 hazır":"Motor 1 yükleniyor…")+" · "+(tess?"Motor 2 hazır":"Motor 2 yükleniyor…")+(wReady&&tess?` (${Math.round((performance.now()-t0)/100)/10} sn)`:"");}
 const send=(msg,tr)=>new Promise(r=>{const id=++idN;pend.set(id,r);W.postMessage(Object.assign({id},msg),tr||[]);});
-async function tessRead(bmp){const c=document.createElement("canvas");const s=Math.min(3,Math.max(1,64/bmp.height));c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+async function tessRead(bmp){/* kenar boşluğu, gri, kontrast germe: Tesseract tek satırı daha iyi okur */
+  const s=Math.min(3,Math.max(1,72/bmp.height)),bw=Math.round(bmp.width*s),bh=Math.round(bmp.height*s),pad=Math.round(bh*.35);
+  const c=document.createElement("canvas");c.width=bw+2*pad;c.height=bh+2*pad;const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,pad,pad,bw,bh);
+  const im=x.getImageData(pad,pad,bw,bh),d=im.data;let lo=255,hi=0;const g=new Uint8Array(bw*bh);for(let i=0,j=0;i<g.length;i++,j+=4){const v=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;g[i]=v;}
+  const hist=new Uint32Array(256);g.forEach(v=>hist[v]++);let acc=0;for(let v=0;v<256;v++){acc+=hist[v];if(acc>g.length*.02){lo=v;break;}}acc=0;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>g.length*.02){hi=v;break;}}
+  const k=255/Math.max(1,hi-lo);for(let i=0,j=0;i<g.length;i++,j+=4){const v=Math.max(0,Math.min(255,(g[i]-lo)*k));d[j]=d[j+1]=d[j+2]=v;}x.putImageData(im,pad,pad);
   const t=performance.now();const r=await tess.recognize(c);const s2=(r.data.text||"").replace(/\D/g,"");return{no:s2,ms:Math.round(performance.now()-t),c};}
 
 /* ---- kamera ---- */
