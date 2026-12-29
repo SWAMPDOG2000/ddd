@@ -70,6 +70,14 @@ input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);bac
 .manual input{flex:1;font-family:"Atkinson Hyperlegible Mono",ui-monospace,monospace;font-size:20px}
 .manual button{flex:none}
 .list{margin-top:12px;display:grid;gap:6px}
+.row.sv{opacity:.78}.svd{font-size:13px;font-weight:800;color:var(--ok)}
+.svh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 2px 2px;font-weight:800;color:var(--mut);font-size:14px}
+.svh button{min-height:40px;font-size:14px;border-color:var(--bad);color:var(--bad)}
+.list .row{content-visibility:auto;contain-intrinsic-size:auto 64px}
+.rafnote{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;pointer-events:none;background:#1559b7;color:#fff;border:3px solid #fff;border-radius:18px;padding:10px 34px;font-size:34px;font-weight:900;letter-spacing:.02em;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:rafIn .35s ease-out}
+.rafnote[hidden]{display:none}
+body.nobar .rafnote{display:none}
+@keyframes rafIn{0%{transform:translateX(-50%) scale(.6);opacity:0}70%{transform:translateX(-50%) scale(1.08);opacity:1}100%{transform:translateX(-50%) scale(1)}}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .row .no{font-family:"Atkinson Hyperlegible Mono",ui-monospace,monospace;font-size:22px;font-weight:800;line-height:1.1}
 .row .meta{font-size:13px;color:var(--mut)}
@@ -381,6 +389,7 @@ details.dbox{margin-top:0}
 </section>
 </main>
 
+<div class="rafnote" id="rafNote" aria-live="assertive" hidden>Rafla</div>
 <div class="savebar" id="savebar"><div>
   <button class="pri" id="save">Kaydet</button>
   <button id="copy">Kopyala</button>
@@ -437,9 +446,12 @@ function noteFor(it){const[s,d]=it.op.split("-");const dp=domPrefix();if(dp&&it.
   if(d==="giris"&&set.has(s+"-"+it.no))return"Bu fiş zaten içeride görünüyor";
   /* çıkış yapılan fiş giriş de yapılmış sayılır: "girişi yok" uyarısı verilmez */return"";}
 function renderList(){
-  const L=S.items.slice().reverse();
-  $("list").innerHTML=L.length?L.map(it=>{const n=noteFor(it);const on=sel.has(it.id);return `<div class="row${it.id===newId?" new":""}${on?" sel":""}"><input type="checkbox" class="ck" data-s="${esc(it.id)}" ${on?"checked":""} aria-label="${esc(it.no)} seç"><div><div class="no">${esc(it.no)}</div><div class="meta">${(()=>{const[b,d]=it.op.split("-");return `<span class="tag ${d==="giris"?"gi":"ci"}">${d==="giris"?"↓ Giriş":"↑ Çıkış"}</span>${esc(STAGES.find(x=>x[0]===b)[1])}`;})()} · ${fmtT(it.ts)}${it.src==="elle"?" · elle":""}</div>${n?`<div class="note">${esc(n)}</div>`:""}</div><button data-x="${esc(it.id)}">Sil</button></div>`;}).join(""):`<div class="empty">Bu oturumda henüz fiş yok.</div>`;
-  newId=null;const ids=new Set(S.items.map(i=>i.id));[...sel].forEach(id=>{if(!ids.has(id))sel.delete(id);});renderSel();const n=S.items.length;$("save").textContent=n?`Kaydet (${n} fiş)`:"Kaydet";$("save").disabled=!n;renderOps();
+  /* kaydedilmemişler üstte (en yeni önce), kaydedilenler altta "Kaydedilenler" başlığıyla */
+  const R0=S.items.slice().reverse(),U=R0.filter(i=>!i.sv),V=R0.filter(i=>i.sv),L=U.concat(V);
+  $("list").innerHTML=L.length?L.map(it=>{const n=it.sv?"":noteFor(it);const on=sel.has(it.id);
+    const hd=it.sv&&it===V[0]?`<div class="svh"><span>Kaydedilenler (${V.length})</span><button type="button" class="ed" id="svClr">Listeden kaldır</button></div>`:"";
+    return hd+`<div class="row${it.sv?" sv":""}${it.id===newId?" new":""}${on?" sel":""}"><input type="checkbox" class="ck" data-s="${esc(it.id)}" ${on?"checked":""} aria-label="${esc(it.no)} seç"><div><div class="no">${esc(it.no)}</div><div class="meta">${(()=>{const[b,d]=it.op.split("-");return `<span class="tag ${d==="giris"?"gi":"ci"}">${d==="giris"?"↓ Giriş":"↑ Çıkış"}</span>${esc(STAGES.find(x=>x[0]===b)[1])}`;})()} · ${fmtT(it.ts)}${it.src==="elle"?" · elle":""}</div>${n?`<div class="note">${esc(n)}</div>`:""}${it.sv?`<div class="svd">Kaydedildi ✓</div>`:""}</div><button data-x="${esc(it.id)}"${it.sv?' class="ed"':""}>Sil</button></div>`;}).join(""):`<div class="empty">Bu oturumda henüz fiş yok.</div>`;
+  newId=null;const ids=new Set(S.items.map(i=>i.id));[...sel].forEach(id=>{if(!ids.has(id))sel.delete(id);});renderSel();const n=S.items.filter(i=>!i.sv).length;$("save").textContent=n?`Kaydet (${n} fiş)`:S.items.length?"Hepsi kayıtlı":"Kaydet";$("save").disabled=!n;renderOps();
 }
 /* ---------- seçip WhatsApp'tan gönder ---------- */
 const sel=new Set();
@@ -452,7 +464,11 @@ $("waSend").onclick=()=>{const L=S.items.filter(i=>sel.has(i.id)).sort((a,b)=>a.
   const txt=Object.entries(g).map(([op,nos])=>opName(op)+"\n"+nos.join("\n")).join("\n\n");
   try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{});}catch(e){}
   const u="https://wa.me/?text="+encodeURIComponent(txt);const w=window.open(u,"_blank");if(!w)location.href=u;};
-$("list").addEventListener("click",e=>{const x=e.target.closest("button[data-x]");if(!x)return;S.items=S.items.filter(i=>i.id!==x.dataset.x);persist();renderList();});
+$("list").addEventListener("click",async e=>{
+  if(e.target.closest("#svClr")){const k=S.items.filter(i=>i.sv).length;if(!k||!await ask(`Kaydedilen ${k} fiş bu listeden kaldırılsın mı? E-Tabloda kayıtlı kalırlar, kaydedilmemişler listede kalır.`,"Listeden kaldır"))return;S.items=S.items.filter(i=>!i.sv);persist();renderList();return;}
+  const x=e.target.closest("button[data-x]");if(!x)return;const it=S.items.find(i=>i.id===x.dataset.x);
+  if(it&&it.sv&&!await ask(`${it.no} bu listeden kaldırılsın mı? E-Tabloda kayıtlı kalır.`,"Listeden kaldır"))return;
+  S.items=S.items.filter(i=>i.id!==x.dataset.x);persist();renderList();});
 const isDup=(no,op)=>op==="topluca-cikis"?!EM.nb[no]&&(isPair(no)?STAGES.filter(([b])=>(GL[b+"|"+no]||{}).g):STAGES).every(([b])=>S.items.some(i=>i.op===b+"-cikis"&&i.no===no)||cikis(b,no)):S.items.some(i=>i.op===op&&i.no===no);
 /* Raflananlar'daki iki bölümlü fiş (üçüncü bölümün girişi hiç yok): yalnız o iki bölümün çıkışı yazılır, üçüncüsü girmiş sayılmaz */
 const isPair=no=>EM.j[no]==="g"&&STAGES.filter(([b])=>(GL[b+"|"+no]||{}).g).length===STAGES.length-1;
@@ -462,17 +478,25 @@ function topCikis(no,src){const pair=isPair(no),secs=pair?STAGES.filter(([b])=>(
   if(EM.j[no]!=="g"||EM.nb[no]){EM.j[no]="g";delete EM.nb[no];saveEM();}
   const ts=Date.now(),added=[];secs.forEach(([b,bl])=>{if(!S.items.some(i=>i.op===b+"-cikis"&&i.no===no)&&!cikis(b,no)){const it={id:uid(),no,op:b+"-cikis",ts,src};S.items.push(it);newId=it.id;added.push(bl);}});
   return added;}
+/* iki bölümü rafta olan fişin üçüncü bölümü girişte okutulunca altta büyük "Rafla" yazar (pencere değil, okuma sürer).
+   Başka bir fiş okutulunca hemen kalkar. */
+let rafT=0;
+function rafNote(b,no){const el=$("rafNote"),rs=EM.rs&&EM.rs[no];clearTimeout(rafT);
+  if(!b||EM.j[no]!=="g"||!Array.isArray(rs)||!rs.length||rs.includes(b)){el.hidden=true;return;}
+  el.hidden=true;void el.offsetWidth;el.hidden=false;
+  try{navigator.vibrate&&navigator.vibrate([60,60,60]);}catch(_){}
+  rafT=setTimeout(()=>{el.hidden=true;},8000);}
 function addNo(no,src){
   if(isDup(no,S.op)){if(S.op==="topluca-cikis")toast(`${no}: topluca çıkışı zaten yapılmış`);return false;}
   /* Topluca çıkış: yalnız Tamamlananlar'daki numara için üç bölümün çıkışı birden eklenir */
   if(S.op==="topluca-cikis"){
     /* Topluca çıkış: numara yoksa da üç bölümde girmiş ve çıkmış sayılır, Tamamlananlar'a eklenir. Tabloya yalnız çıkış yazılır. */
-    const wasNb=!!EM.nb[no],added=topCikis(no,src);
+    rafNote("",no);const wasNb=!!EM.nb[no],added=topCikis(no,src);
     if(!added.length&&wasNb){renderList();toast(`${no}: Çıkışı yapılanlar'a geri geçti`);return true;}
     if(!added.length){toast(`${no}: topluca çıkışı zaten yapılmış`);return false;}
     persist();renderList();$("pLast").innerHTML=`Son: <b>${esc(no)}</b>`;toast(added.length<STAGES.length&&isPair(no)?`${no}: ${added.join(" ve ")} çıkışı eklendi (${STAGES.filter(([b])=>!(GL[b+"|"+no]||{}).g).map(x=>x[1]).join(", ")} yok)`:`${no}: topluca çıkış eklendi, Çıkışı yapılanlar'a geçti`);return true;}
   const it={id:uid(),no,op:S.op,ts:Date.now(),src};S.items.push(it);newId=it.id;persist();
-  {const[b,d]=S.op.split("-");if(d==="giris")unhide(b,no);}renderList();
+  {const[b,d]=S.op.split("-");if(d==="giris")unhide(b,no);rafNote(d==="giris"?b:"",no);}renderList();
   $("pLast").innerHTML=`Son: <b>${esc(no)}</b>`;return true;
 }
 $("manForm").addEventListener("submit",e=>{e.preventDefault();const v=$("manNo").value.replace(/\D/g,"");if(!v){toast("Sadece rakam yaz");return;}
@@ -674,19 +698,19 @@ function handle(data,g){
   lastHit=top;lastHitAt=now;if(!addNo(top,"kamera")){beep(false);return;}beep(true);$("readTxt").textContent=`${top} eklendi. Sıradaki fişi getir.`;noteT=Date.now()+700;
   const f=$("frame");f.classList.add("hit");setTimeout(()=>f.classList.remove("hit"),500);
 }
-$("undo").onclick=()=>{if(!S.items.length){toast("Silinecek fiş yok");return;}
-  const last=S.items.reduce((x,y)=>y.ts>x.ts?y:x);S.items=S.items.filter(i=>i.id!==last.id);persist();renderList();
+$("undo").onclick=()=>{const U=S.items.filter(i=>!i.sv);if(!U.length){toast("Silinecek kaydedilmemiş fiş yok");return;}
+  const last=U.reduce((x,y)=>y.ts>x.ts?y:x);S.items=S.items.filter(i=>i.id!==last.id);persist();renderList();
   if(last.no===lastHit){lastHit="";lastHitAt=0;}const nl=S.items.length?S.items.reduce((x,y)=>y.ts>x.ts?y:x).no:"-";$("pLast").innerHTML=`Son: <b>${esc(nl)}</b>`;toast(`${last.no} silindi`);};
 
 /* ---------- save ---------- */
-function rows(){return S.items.slice().sort((x,y)=>x.ts-y.ts).map(i=>{const[s,d]=i.op.split("-");return{ts:i.ts,tarih:fmtD(i.ts),saat:fmtT(i.ts),bolum:STAGES.find(x=>x[0]===s)[1],islem:d==="giris"?"Giriş":"Çıkış",no:i.no,okuma:i.src==="elle"?"Elle":"Kamera"};});}
+function rows(list){return (list||S.items).slice().sort((x,y)=>x.ts-y.ts).map(i=>{const[s,d]=i.op.split("-");return{ts:i.ts,tarih:fmtD(i.ts),saat:fmtT(i.ts),bolum:STAGES.find(x=>x[0]===s)[1],islem:d==="giris"?"Giriş":"Çıkış",no:i.no,okuma:i.src==="elle"?"Elle":"Kamera"};});}
 function showMsg(html,cls){$("saveMsg").innerHTML=`<div class="msg ${cls||""}">${html}</div>`;}
 let saving=false;
 $("save").addEventListener("click",async()=>{
-  if(saving||!S.items.length)return;
+  if(saving||!S.items.some(i=>!i.sv))return;
   if(!api){showMsg("Kayıt bağlantısı kurulmamış. Kurulum sayfasındaki kodu telefonla okut. Liste telefonda duruyor.","bad");return;}
   saving=true;$("save").disabled=true;$("save").textContent="Kaydediliyor…";
-  const R=rows(),ids=new Set(S.items.map(i=>i.id));
+  const U=S.items.filter(i=>!i.sv),R=rows(U),ids=new Set(U.map(i=>i.id));
   /* çıkışı okutulan fişin girişi de tabloya yazılır (tabloda zaten varsa tablo kodu atlar) */
   const imp=R.filter(r=>r.islem==="Çıkış"&&!R.some(x=>x.islem==="Giriş"&&x.bolum===r.bolum&&x.no===r.no)).map(r=>({...r,islem:"Giriş"}));
   const SEND=imp.concat(R);
@@ -694,7 +718,8 @@ $("save").addEventListener("click",async()=>{
     const r=await fetch(api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({a:"kaydet",rows:SEND})});
     const j=await r.json();
     if(!j||!j.ok)throw new Error((j&&j.hata)||"Kayıt kabul edilmedi");
-    S.items=S.items.filter(i=>!ids.has(i.id));persist();renderList();
+    /* tablo onayladı: fişler listede kalır, "Kaydedildi" diye işaretlenir */
+    const svt=Date.now();S.items.forEach(i=>{if(ids.has(i.id))i.sv=svt;});persist();renderList();
     if(Array.isArray(j.icerde)){inside={list:j.icerde,at:Date.now()};ls.set(IKEY,inside);renderInside();}
     showMsg(`${R.length} fiş E-Tabloya kaydedildi.${j.atlanan&&!imp.length?` ${j.atlanan} fiş daha önce kayıtlı olduğu için atlandı.`:""}${/^https:\/\//.test(j.tablo||"")?` <a href="${esc(j.tablo)}" target="_blank" rel="noopener">E-Tabloyu aç</a>`:""}`,"ok");
   }catch(e){showMsg("Kaydedilemedi: "+esc(e.message||"bağlantı yok")+". Liste telefonda duruyor, internet gelince tekrar Kaydet'e bas.","bad");}
