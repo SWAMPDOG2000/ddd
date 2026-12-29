@@ -1,0 +1,5 @@
+Bu deneme sayfasının kullandığı ücretsiz parçalar:
+- ONNX Runtime Web 1.22.0 (ort/ klasörü): MIT lisansı, Microsoft. https://github.com/microsoft/onnxruntime
+- Okuma modeli rec.onnx: PaddleOCR PP-OCRv4 tanıma modeli (Apache-2.0, PaddlePaddle), @gutenye/ocr-models (MIT) paketindeki ONNX sürümünden; yalnız rakam çıktısı bırakıldı, ağırlıklar 16 bit saklandı.
+- Tesseract.js 5.1.1: Apache-2.0 (jsDelivr'dan yüklenir).
+- Inter ve JetBrains Mono yazı tipleri: SIL Open Font License 1.1 (../fonts).

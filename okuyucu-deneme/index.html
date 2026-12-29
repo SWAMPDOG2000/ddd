@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fiş okuyucu deneme</title>
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url(../fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url(../fonts/inter-tr.woff2) format("woff2");unicode-range:U+011E-011F,U+0130,U+015E-015F}
+@font-face{font-family:"JetBrains Mono";font-weight:600 900;font-display:swap;src:url(../fonts/jbmono-800-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+:root{--bg:#121417;--card:rgba(255,255,255,.065);--edge:rgba(255,255,255,.14);--mut:#a5abb3;--ok:#34c759;--bad:#ff453a;--warn:#ffd60a;--blue:#0a84ff}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#2a2320,#162232) fixed;color:#fff;font:16px/1.45 "Inter",system-ui,sans-serif;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto}
+h1{font-size:24px;margin:0}
+.note{color:var(--mut);font-size:14px;margin:4px 0 12px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:22px;padding:12px;margin-top:12px}
+.cam{position:relative;border-radius:22px;overflow:hidden;background:#000;line-height:0;border:1px solid var(--edge)}
+.cam video{width:100%;height:19vh;min-height:140px;max-height:220px;object-fit:cover;display:block}
+.frame{position:absolute;left:12%;right:12%;top:30%;bottom:30%;border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.42);transition:border-color .15s}
+.frame.ok{border-color:var(--ok)}.frame.mv{border-color:var(--warn)}
+.camoff{position:absolute;inset:0;display:grid;place-items:center;background:#000;line-height:1.4}
+.camoff[hidden]{display:none}
+button{font:inherit;font-weight:800;color:#fff;background:rgba(255,255,255,.09);border:1px solid var(--edge);border-radius:999px;min-height:46px;padding:0 18px}
+button.pri{background:var(--blue);border-color:var(--blue)}
+.live{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:15px}
+.live .k{color:var(--mut)}
+.live .v{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:800;font-size:20px}
+.live .t{color:var(--mut);font-size:13px;text-align:right;font-family:"JetBrains Mono",monospace}
+.dec{margin-top:8px;font-weight:800;font-size:17px;min-height:26px}
+.dec.ok{color:var(--ok)}.dec.no{color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.stats b{display:block;font-family:"JetBrains Mono",monospace;font-size:22px}
+.stats span{font-size:12px;color:var(--mut)}
+.list{display:grid;gap:8px;margin-top:8px}
+.row{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--edge);border-radius:16px;padding:8px 14px}
+.row .n{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:26px}
+.row .m{font-size:13px;color:var(--mut);text-align:right}
+.ph{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;border-top:1px solid var(--edge);padding-top:8px;margin-top:8px}
+.ph img,.ph canvas{width:120px;border-radius:8px;background:#000}
+.ph .r{font-size:14px}.ph .r b{font-family:"JetBrains Mono",monospace;font-size:20px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#load{font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Fiş okuyucu deneme</h1>
+<div class="note">Bu sayfa yalnız okumayı denemek için. Asıl sayfadaki fişlere ve kayıtlara dokunmaz, Kaydet yok.</div>
+
+<div class="cam" id="cam">
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="frame" id="frame"></div>
+  <div class="camoff" id="camOff"><button class="pri" id="camStart">Kamerayı aç</button></div>
+</div>
+<div id="load">Okuma motorları hazırlanıyor…</div>
+
+<div class="card">
+  <div class="live">
+    <span class="k">Telefon</span><span class="v" id="lMove">-</span><span class="t" id="lSharp"></span>
+    <span class="k">Motor 1</span><span class="v" id="lA">-</span><span class="t" id="lAt"></span>
+    <span class="k">Motor 2</span><span class="v" id="lB">-</span><span class="t" id="lBt"></span>
+  </div>
+  <div class="dec" id="dec"></div>
+</div>
+
+<div class="card">
+  <div class="stats">
+    <div><b id="sAdd">0</b><span>eklendi</span></div>
+    <div><b id="sA">0</b><span>Motor 1 okudu</span></div>
+    <div><b id="sAgree">0</b><span>ikisi aynı</span></div>
+    <div><b id="sDiff">0</b><span>farklı okudu</span></div>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="bar"><button id="clr" type="button">Listeyi boşalt</button></div>
+</div>
+
+<div class="card">
+  <b>Fotoğraftan dene</b>
+  <div class="note">Telefondaki fiş fotoğraflarını seç. Fotoğraflar telefondan çıkmaz.</div>
+  <input type="file" id="pick" accept="image/*" multiple hidden>
+  <button id="pickBtn" type="button">Fotoğraf seç</button>
+  <div id="photos"></div>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+{
+/* Kendi anahtarları: asıl sayfanın kayıtlarına dokunmaz */
+const LKEY="fis_deneme_okunan_v1",DIGITS=5;
+const $=id=>document.getElementById(id);
+let L=[];try{L=JSON.parse(localStorage.getItem(LKEY)||"[]");}catch(e){}
+const saveL=()=>{try{localStorage.setItem(LKEY,JSON.stringify(L.slice(0,200)));}catch(e){}};
+const S={add:0,a:0,agree:0,diff:0};
+const fmtT=t=>new Date(t).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+function renderList(){$("list").innerHTML=L.map(r=>`<div class="row"><span class="n">${r.no}</span><span class="m">${fmtT(r.t)}<br>${r.why}</span></div>`).join("");}
+function renderStats(){$("sAdd").textContent=S.add;$("sA").textContent=S.a;$("sAgree").textContent=S.agree;$("sDiff").textContent=S.diff;}
+let actx;function snd(ok){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=ok?1320:300;g.gain.setValueAtTime(.1,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.12);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.13);}catch(e){}try{navigator.vibrate&&navigator.vibrate(ok?50:0);}catch(e){}}
+renderList();renderStats();
+$("clr").onclick=()=>{if(!confirm("Deneme listesi boşaltılsın mı?"))return;L=[];saveL();renderList();};
+
+/* ---- motorlar ---- */
+const W=new Worker("worker.js");let wReady=false,wBusy=false,tess=null,tessBusy=false,pend=new Map(),idN=0;
+const t0=performance.now();
+W.onmessage=e=>{const m=e.data;if(m.type==="ready"){wReady=true;status();return;}if(m.type==="error"){$("load").textContent="Motor 1 hata: "+m.msg;wBusy=false;return;}const f=pend.get(m.id);pend.delete(m.id);f&&f(m);};
+W.postMessage({type:"init"});
+async function initTess(){try{tess=await Tesseract.createWorker("eng",1,{langPath:"https://tessdata.projectnaptha.com/4.0.0_fast",cachePath:"fast"});
+  await tess.setParameters({tessedit_char_whitelist:"0123456789",tessedit_pageseg_mode:Tesseract.PSM.SINGLE_LINE,user_defined_dpi:"300"});}catch(e){tess=null;}status();}
+if(window.Tesseract)initTess();
+function status(){$("load").textContent=(wReady?"Motor 1 hazır":"Motor 1 yükleniyor…")+" · "+(tess?"Motor 2 hazır":"Motor 2 yükleniyor…")+(wReady&&tess?` (${Math.round((performance.now()-t0)/100)/10} sn)`:"");}
+const send=(msg,tr)=>new Promise(r=>{const id=++idN;pend.set(id,r);W.postMessage(Object.assign({id},msg),tr||[]);});
+async function tessRead(bmp){const c=document.createElement("canvas");const s=Math.min(3,Math.max(1,64/bmp.height));c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+  const t=performance.now();const r=await tess.recognize(c);const s2=(r.data.text||"").replace(/\D/g,"");return{no:s2,ms:Math.round(performance.now()-t),c};}
+
+/* ---- kamera ---- */
+let stream=null,track=null,moving=false,lastAdd="",lastAddAt=0,cand=null;
+addEventListener("devicemotion",e=>{const r=e.rotationRate;if(!r)return;const v=Math.abs(r.alpha||0)+Math.abs(r.beta||0)+Math.abs(r.gamma||0);moving=v>60;},{passive:true});
+$("camStart").onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});
+  $("vid").srcObject=stream;track=stream.getVideoTracks()[0];await $("vid").play();$("camOff").hidden=true;loop();}catch(e){alert("Kamera açılamadı: "+(e.message||e));}};
+function frameRect(){const v=$("vid"),vw=v.videoWidth,vh=v.videoHeight,bw=v.clientWidth,bh=v.clientHeight;const s=Math.max(bw/vw,bh/vh),ox=(vw*s-bw)/2,oy=(vh*s-bh)/2;
+  const f=$("frame").getBoundingClientRect(),b=v.getBoundingClientRect();return{x:(f.left-b.left+ox)/s,y:(f.top-b.top+oy)/s,w:f.width/s,h:f.height/s};}
+async function loop(){if(!stream)return;
+  if(wReady&&!wBusy&&!document.hidden&&$("vid").readyState>=2){wBusy=true;try{const r=frameRect();const sc=Math.min(1,640/r.w);
+    const bmp=await createImageBitmap($("vid"),Math.round(r.x),Math.round(r.y),Math.round(r.w),Math.round(r.h),{resizeWidth:Math.round(r.w*sc),resizeHeight:Math.round(r.h*sc),resizeQuality:"high"});
+    const m=await send({type:"frame",bmp,digits:DIGITS,moving,moveLimit:18},[bmp]);onFrame(m);}catch(e){}wBusy=false;}
+  setTimeout(loop,60);}
+function onFrame(m){$("lSharp").textContent=m.sh!=null?"netlik "+Math.round(m.sh):"";
+  if(m.skip){$("lMove").textContent="hareketli";$("frame").className="frame mv";return;}$("lMove").textContent="sabit";$("frame").className="frame";
+  $("lAt").textContent=m.ms+" ms";
+  if(!m.no){$("lA").textContent="-";if(m.band)m.band.close();return;}
+  $("lA").textContent=`${m.no} %${Math.round(m.cf*100)}`;S.a++;renderStats();
+  if(m.no===lastAdd&&Date.now()-lastAddAt<4000){m.band&&m.band.close();$("dec").className="dec ok";$("dec").textContent=`${m.no} az önce eklendi`;return;}
+  /* aynı numaranın en net karesi doğrulamaya gider */
+  if(!cand||cand.no!==m.no||m.sh>cand.sh){if(cand&&cand.band)cand.band.close();cand={no:m.no,cf:m.cf,sh:m.sh,band:m.band,at:Date.now()};}else m.band&&m.band.close();
+  verify();}
+async function verify(){if(!tess||tessBusy||!cand||!cand.band)return;tessBusy=true;const c=cand;cand=null;
+  try{const r=await tessRead(c.band);c.band.close();$("lB").textContent=r.no||"-";$("lBt").textContent=r.ms+" ms";
+    if(r.no===c.no){S.agree++;add(c.no,"iki motor aynı okudu");}
+    else{if(r.no.length===DIGITS){S.diff++;}$("dec").className="dec no";$("dec").textContent=r.no.length===DIGITS?`Motorlar farklı okudu (${c.no} / ${r.no}), okumaya devam`:`Motor 2 okuyamadı, okumaya devam`;}
+    renderStats();}catch(e){}tessBusy=false;if(cand)verify();}
+function add(no,why){lastAdd=no;lastAddAt=Date.now();S.add++;L.unshift({no,t:Date.now(),why});saveL();renderList();renderStats();snd(true);
+  $("dec").className="dec ok";$("dec").textContent=`${no} eklendi`;$("frame").className="frame ok";}
+
+/* ---- fotoğraftan dene ---- */
+$("pickBtn").onclick=()=>$("pick").click();
+$("pick").onchange=async e=>{const fs=[...e.target.files];e.target.value="";$("photos").innerHTML="";
+  for(const f of fs){const row=document.createElement("div");row.className="ph";row.innerHTML=`<div></div><div class="r">Okunuyor…</div>`;$("photos").appendChild(row);
+    while(!wReady)await new Promise(r=>setTimeout(r,200));
+    try{const bmp=await createImageBitmap(f);const m=await send({type:"photo",bmp,digits:DIGITS},[bmp]);
+      let b2={no:"",ms:0},cv=null;if(m.band&&tess){b2=await tessRead(m.band);cv=b2.c;m.band.close();}
+      if(cv)row.firstChild.appendChild(cv);
+      const same=m.no&&m.no===b2.no;
+      row.lastChild.innerHTML=`Motor 1: <b>${m.no||"-"}</b> ${m.no?"%"+Math.round(m.cf*100):""} · ${m.ms} ms<br>Motor 2: <b>${b2.no||"-"}</b> · ${b2.ms} ms<br>${same?"İkisi aynı":m.no?"İkisi aynı değil":"Numara bulunamadı"}`;}
+    catch(err){row.lastChild.textContent="Okunamadı: "+(err.message||err);}}};
+
+/* ---- ölçüm modu: ?test=klasör (çizilmiş fişler) ---- */
+const TP=new URLSearchParams(location.search).get("test");
+if(TP)(async()=>{while(!wReady||!tess)await new Promise(r=>setTimeout(r,300));const lab=await (await fetch(TP+"/labels.json")).json();
+  const R={n:lab.length,m1:{dogru:0,yanlis:0,yok:0,ms:[]},m2:{dogru:0,yanlis:0,yok:0,ms:[]},ikisi:{eklendi:0,yanlisEklendi:0}};
+  for(const e of lab){const blob=await (await fetch(TP+"/"+e.f)).blob();const bmp=await createImageBitmap(blob);const m=await send({type:"frame",bmp,digits:DIGITS,moving:false,moveLimit:999},[bmp]);
+    R.m1.ms.push(m.ms);if(!m.no)R.m1.yok++;else if(m.no===e.no)R.m1.dogru++;else R.m1.yanlis++;
+    if(m.band){const t=await tessRead(m.band);m.band.close();R.m2.ms.push(t.ms);if(t.no.length!==DIGITS)R.m2.yok++;else if(t.no===e.no)R.m2.dogru++;else R.m2.yanlis++;
+      if(t.no===m.no){if(m.no===e.no)R.ikisi.eklendi++;else R.ikisi.yanlisEklendi++;}}else R.m2.yok++;}
+  const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0,p90=a=>a.length?a.slice().sort((x,y)=>x-y)[Math.floor(a.length*.9)]:0;
+  R.m1.ort=avg(R.m1.ms);R.m1.p90=p90(R.m1.ms);R.m2.ort=avg(R.m2.ms);R.m2.p90=p90(R.m2.ms);delete R.m1.ms;delete R.m2.ms;
+  const pre=document.createElement("pre");pre.id="testOut";pre.style.whiteSpace="pre-wrap";pre.textContent=JSON.stringify(R,null,1);document.querySelector("main").prepend(pre);})();
+}
+</script>
+</body>
+</html>
