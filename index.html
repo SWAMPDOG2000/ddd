@@ -424,6 +424,9 @@ body.sheet{overflow:hidden}
 .tsrow.on .pk{background:#fff;color:#111;border-color:#fff}
 .tsrow.on .pk::before{display:inline-block}
 .tsempty{padding:24px 8px;text-align:center;color:#a5abb3;font-weight:700}
+
+/* Okut dışındaki ekranlar: yazı ve rakamlar Inter */
+#vIn,#vIn *,#vEs,#vEs *,#tSheet,#tSheet *{font-family:"Inter",system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -563,7 +566,8 @@ let tt;function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;cl
 /* geri bildirim sesleri kodla üretilir, indirilecek dosya yok. Kamera ayarlarındaki Ses tuşu açar/kapatır. */
 const SNDKEY="fis_live_ses_v1";let SND=ls.get(SNDKEY,true)!==false;
 const TONES={ok:[[1320,.10,.10]],bad:[[300,.28,.10]],rafla:[[660,.09,.12],[990,.14,.12]],raf:[[880,.05,.07]],save:[[784,.08,.09],[988,.08,.09],[1319,.16,.09]],undo:[[700,.06,.08],[1050,.08,.08]],
-  del:[[620,.12,.22,320],[260,.30,.22,160]]};
+  del:[[620,.12,.22,320],[260,.30,.22,160]],
+  mark:[[1175,.07,.10]],unmark:[[740,.09,.16,520],[440,.16,.16,300]]};
 let actx;function snd(k){if(!SND)return;try{actx=actx||new AudioContext();if(actx.state==="suspended")actx.resume();let t=actx.currentTime;
   (TONES[k]||TONES.ok).forEach(([f,d,v,f2])=>{const o=actx.createOscillator(),g=actx.createGain();o.type=k==="del"?"square":"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
     g.gain.setValueAtTime(v*(k==="del"?.6:1),t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d+.02);t+=d+.03;});}catch(e){}}
@@ -990,7 +994,7 @@ function renderTopla(){GC=new Map();try{const d=tsDig;$("tsDig").textContent=d;$
 $("tsClose").onclick=closeTopla;
 $("tsSec").addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(!b)return;tsSec=b.dataset.b;renderTopla();$("tSheet").scrollTop=0;});
 $("tsList").addEventListener("click",e=>{const r=e.target.closest(".tsrow");if(!r)return;const no=r.dataset.no,k=tsSec+":"+no;
-  if(TP[k])delete TP[k];else{TP[k]=Date.now();snd("raf");}vib(30);saveTP();
+  if(TP[k]){delete TP[k];snd("unmark");vib([60,40,60]);}else{TP[k]=Date.now();snd("mark");vib(30);}saveTP();
   if(AUTO_RAF&&TP[k]){GC=new Map();try{const need=STAGES.filter(([b])=>tTake(b,no));if(need.length&&need.every(([b])=>pen(b,no))&&!rafWhy(no))setMark("j:"+no,"g");}finally{GC=null;}}
   renderTopla();});
 /* bir son rakamın bütün kalemleri (Düzenle açıkken), Geri al ile */
