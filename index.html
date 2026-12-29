@@ -162,6 +162,8 @@ button.chip{min-height:40px;background:var(--card);font-size:16px;padding:0 12px
 .msg{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px}
 .msg.ok{border-color:var(--ok)}.msg.bad{border-color:var(--bad)}
 .msg a,.box a{color:var(--acc);font-weight:700}
+.savebar[hidden]{display:none}
+body.nobar{padding-bottom:24px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:500;z-index:9;max-width:92vw;text-align:center}
 .toast[hidden]{display:none}
 details{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
@@ -266,7 +268,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weig
 </section>
 </main>
 
-<div class="savebar"><div>
+<div class="savebar" id="savebar"><div>
   <button class="pri" id="save">Kaydet</button>
   <button id="copy">Kopyala</button>
 </div></div>
@@ -739,7 +741,7 @@ $("esClear").onclick=async()=>{if(await ask("Eşleşenlerdeki tüm yeşil ve kı
 function renderSettings(){$("digits").value=S.digits;$("apiState").textContent=api?"Bağlı":"Bağlı değil";$("apiDel").hidden=!api;}
 $("digits").onchange=e=>{S.digits=e.target.value;persist();};
 $("apiDel").onclick=async()=>{if(await ask("Kayıt bağlantısını bu telefondan kaldırayım mı? E-Tablodaki kayıtlar silinmez.")){api="";ls.del(AKEY);renderSettings();}};
-function tab(t){$("tabSes").setAttribute("aria-selected",t==="s");$("tabIn").setAttribute("aria-selected",t==="i");$("tabEs").setAttribute("aria-selected",t==="e");$("vSes").hidden=t!=="s";$("vIn").hidden=t!=="i";$("vEs").hidden=t!=="e";if(t==="i")loadInside();if(t==="e"){renderEs();loadKayit();}}
+function tab(t){$("tabSes").setAttribute("aria-selected",t==="s");$("tabIn").setAttribute("aria-selected",t==="i");$("tabEs").setAttribute("aria-selected",t==="e");$("vSes").hidden=t!=="s";$("vIn").hidden=t!=="i";$("vEs").hidden=t!=="e";$("savebar").hidden=t!=="s";document.body.classList.toggle("nobar",t!=="s");if(t==="i")loadInside();if(t==="e"){renderEs();loadKayit();}}
 $("tabSes").onclick=()=>tab("s");$("tabIn").onclick=()=>tab("i");$("tabEs").onclick=()=>tab("e");
 
 renderOps();renderList();renderSettings();renderInside();
