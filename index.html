@@ -124,8 +124,10 @@ button.chip{min-height:40px;background:var(--card);font-size:16px;padding:0 12px
 .st{font-size:14px;font-weight:700;color:var(--mut)}
 .sw.g{background:light-dark(#dff5e6,#123d22);border-color:var(--ok)}.sw.g .st{color:var(--ok)}
 .sw.r{background:light-dark(#fde4e1,#4a1a16);border-color:var(--bad)}.sw.r .st{color:var(--bad)}
-.sw.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px}
-.cell{border-radius:8px;padding:6px 6px;font-family:"Geist Mono",monospace;font-size:18px;font-weight:700;text-align:center;border:1px solid var(--line)}
+.sw.tri{display:grid;grid-template-columns:minmax(78px,auto) repeat(3,1fr);gap:6px;padding:8px 10px;align-items:center}
+.sw.tri .tno{font-family:"Geist Mono",monospace;font-size:22px;font-weight:700;line-height:1.1}
+.sw.tri.j .tno{color:#fff}
+.cell{border-radius:8px;padding:8px 4px;font-size:14px;font-weight:700;text-align:center;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
 .cell.g{background:#1f9d4c;color:#fff;border-color:#1f9d4c}.cell.r{background:#d23a2c;color:#fff;border-color:#d23a2c}
 .sw.tri .jl{grid-column:1/-1;text-align:center;font-weight:700;font-size:14px;line-height:1.2}
 .sw.tri.j{background:#1f9d4c;border-color:#1f9d4c}.sw.tri.j .cell{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5);color:#fff}.sw.tri.j .jl{color:#fff}
@@ -654,8 +656,9 @@ function renderEs(){let L=matches();renderChart(L);L=sortEs(L);
   if(!L.length){const m=presence(),two=Object.keys(m).filter(no=>m[no].size===MATCH_MIN-1).sort();
     $("es").innerHTML=`<div class="empty">Üç bölümde birden olan numara yok.${two.length?` İki bölümde olan ${two.length} numara var: ${two.slice(0,6).map(no=>esc(no)+" ("+STAGES.filter(x=>m[no].has(x[0])).map(x=>x[1]).join(", ")+")").join(", ")}${two.length>6?"…":""}`:""}</div>`;}
   else if(esView==="all"){
-    $("es").innerHTML=`<div class="esh">${STAGES.map(x=>`<span>${x[1]}</span>`).join("")}</div>`+withGroups(L,([no])=>{const st=EM.j[no];
-      return `<div class="swp all"><div class="sw tri${st==="g"?" j":st==="r"?" x":""}" data-k="j:${esc(no)}">${STAGES.map(([b])=>{const v=mk(b,no);return `<div class="cell${v&&st!=="g"?" "+v:""}">${esc(no)}</div>`;}).join("")}${st==="g"?`<div class="jl">✓ Takım birleşti</div>`:st==="r"?`<div class="jl">✗ Eksik</div>`:""}</div></div>`;});}
+    $("es").innerHTML=withGroups(L,([no])=>{const st=EM.j[no];
+      /* numara bir kez başta; yanında üç bölüm: alındıysa yeşil, alınmadıysa kırmızı */
+      return `<div class="swp all"><div class="sw tri${st==="g"?" j":st==="r"?" x":""}" data-k="j:${esc(no)}"><div class="tno">${esc(no)}</div>${STAGES.map(([b,bl])=>{const v=mk(b,no);return `<div class="cell${v&&st!=="g"?" "+v:""}">${v==="g"||st==="g"?"✓ ":v==="r"?"✗ ":""}${esc(bl)}</div>`;}).join("")}${st==="g"?`<div class="jl">✓ Takım birleşti</div>`:st==="r"?`<div class="jl">✗ Eksik</div>`:""}</div></div>`;});}
   else{const b=esView;
     $("es").innerHTML=withGroups(L,([no])=>{const v=mk(b,no);return `<div class="swp"><div class="sw one${v?" "+v:""}" data-k="m:${b}:${esc(no)}"><span class="no">${esc(no)}</span><span class="st">${v==="g"?"✓ Aldım":v==="r"?"✗ Almadım":""}</span></div></div>`;});}
   $("esState").textContent=(inside.at?`İçeride listesi ${fmtD(inside.at)} ${fmtT(inside.at).slice(0,5)} tarihli. `:"")+"Bu oturumda okutulan girişler de dahil.";}
